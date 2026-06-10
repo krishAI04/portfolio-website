@@ -30,110 +30,130 @@ import {
 const navItems = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
+  { label: "Solutions", href: "#solutions" },
   { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
+  { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" }
 ];
 
 const currentSkills = {
-  Frontend: ["React", "HTML", "Tailwind CSS", "JavaScript", "Expo"],
-  Backend: ["Django", "Node.js", "Express.js", "REST APIs"],
-  Database: ["MongoDB", "MySQL", "SQLite"],
-  "Tools & APIs": ["Postman", "GitHub", "OSRM", "Nominatim", "OpenStreetMap"]
+  Frontend: ["React", "Tailwind CSS", "JavaScript", "Responsive UI", "Framer Motion"],
+  Backend: ["Django", "Node.js", "Express.js", "REST APIs", "JWT Auth"],
+  Database: ["PostgreSQL", "MongoDB", "MySQL", "SQLite"],
+  "Tools & APIs": ["Gemini API", "Render", "Postman", "GitHub", "Email Automation"]
 };
 
-const learningSkills = ["Angular", "TypeScript", "Next.js", "PostgreSQL", "Docker", "OpenAI / LangChain"];
+const learningSkills = ["Angular", "TypeScript", "Next.js", "Docker", "Advanced AI Workflows", "Cloud Deployment"];
+
+const proofPoints = [
+  ["3", "live products", "Deployed apps clients can open and test."],
+  ["AI", "workflow automation", "CRM features for scoring, follow-ups, and summaries."],
+  ["Full", "product ownership", "From database and APIs to UI, deployment, and polish."]
+];
+
+const solutions = [
+  {
+    title: "Lead and CRM systems",
+    body: "For businesses losing customers inside Excel sheets, WhatsApp chats, and untracked follow-ups.",
+    result: "Clear pipeline, assignments, dashboards, and automation.",
+    icon: BrainCircuit
+  },
+  {
+    title: "Admin dashboards",
+    body: "For owners who need to see sales, revenue, team activity, and operational status quickly.",
+    result: "Dense, readable dashboards with practical metrics.",
+    icon: Database
+  },
+  {
+    title: "Asset and inventory tools",
+    body: "For teams managing equipment, products, documents, or internal resources manually.",
+    result: "Structured records, statuses, ownership, and search.",
+    icon: Layers3
+  },
+  {
+    title: "Safety and location apps",
+    body: "For products that need maps, route decisions, reports, and location-aware user flows.",
+    result: "Route logic, reporting, and mobile-friendly interfaces.",
+    icon: ShieldCheck
+  },
+  {
+    title: "Business automation",
+    body: "For repetitive messages, proposal writing, email flows, imports, and manual admin work.",
+    result: "AI-assisted outputs and workflow shortcuts.",
+    icon: Sparkles
+  },
+  {
+    title: "Client-ready web apps",
+    body: "For ideas that need to become usable, deployed, and understandable products.",
+    result: "Clean frontend, strong backend, and deployment support.",
+    icon: ServerCog
+  }
+];
 
 const projects = [
   {
-    title: "Shecure",
-    label: "Hackathon Winner",
-    icon: ShieldCheck,
+    title: "BuildFlow CRM",
+    label: "AI CRM for Construction",
+    icon: BrainCircuit,
     visual: "image",
-    image: "/shecure-route.png",
-    stack: ["React", "Node.js", "Express", "MongoDB", "OSRM"],
+    image: "/buildflow-thumbnail.png",
+    stack: ["React", "Django", "PostgreSQL", "Gemini AI", "Render"],
     description:
-      "Women-safety route planner that ranks route alternatives with custom weighted safety scoring, highlights risky stretches, and supports feedback, complaints, SOS reports, and authentication.",
+      "Construction teams lose leads when calls, site visits, proposals, and follow-ups stay scattered across spreadsheets and chats. I solved this with a CRM that imports leads, assigns them to salespeople, tracks every stage, uses AI for scoring and follow-ups, and shows managers conversion and revenue performance.",
     links: [
-      { label: "Live Demo", href: "https://women-safety-d0vd.onrender.com", primary: true },
-      { label: "View GitHub", href: "https://github.com/krishAI04" }
-    ]
-  },
-  {
-    title: "Smart Grievance",
-    label: "BIST Hackathon",
-    icon: MessageSquareText,
-    visual: "image",
-    image: "/smart-grievance-preview.svg",
-    stack: ["Django", "React", "MongoDB", "REST APIs"],
-    description:
-      "Grievance platform with complaint submission, tracking workflows, and backend/frontend integration around a teammate-built AI model.",
-    links: [
-      { label: "Live Demo", href: "https://sahayak-ai-1-ejua.onrender.com", primary: true },
-      { label: "View GitHub", href: "https://github.com/krishAI04" }
-    ]
-  },
-  {
-    title: "AQI Route",
-    label: "Route Planning",
-    icon: Route,
-    visual: "image",
-    image: "/aqi-route-map.svg",
-    stack: ["Django", "Tailwind", "JavaScript", "Expo"],
-    description:
-      "AQI-aware route planner with place search, route alternatives, and shortest / best AQI / second-best AQI comparisons, plus an Expo mobile demo with live location.",
-    links: [
-      { label: "Live Demo", href: "https://aqi-route-final.onrender.com", primary: true },
+      { label: "Live Demo", href: "https://contsruction-crm-website.onrender.com", primary: true },
       { label: "View GitHub", href: "https://github.com/krishAI04" }
     ]
   },
   {
     title: "Assetra",
-    label: "Solo Build",
+    label: "Asset Management System",
     icon: Layers3,
     visual: "image",
-    image: "/assetra-preview.svg",
-    stack: ["Django", "Templates", "SQLite"],
+    image: "/assetra-thumbnail.png",
+    stack: ["Django", "Templates", "SQLite", "Dashboard UI"],
     description:
-      "End-to-end solo full-stack project covering backend logic, template-based frontend, database design, and core product workflows.",
+      "Businesses often track assets in messy spreadsheets, making it hard to know what exists, where it is, and who is responsible for it. I solved this by building a clear asset management system with records, categories, status tracking, assignment details, and dashboard-style visibility.",
     links: [
       { label: "Live Demo", href: "https://assetra-cc39.onrender.com", primary: true },
       { label: "View GitHub", href: "https://github.com/krishAI04" }
     ]
   },
   {
-    title: "The Deven",
-    label: "Client App",
-    icon: Code2,
+    title: "Shecure",
+    label: "Women Safety Platform",
+    icon: ShieldCheck,
     visual: "image",
-    image: "/deven-preview.svg",
-    stack: ["MongoDB", "Express", "React", "Node"],
+    image: "/shecure-thumbnail.png",
+    stack: ["React", "Node.js", "Express", "MongoDB", "OSRM"],
     description:
-      "MERN blog application built for a client, strengthening practical Node.js, MongoDB, React, and client delivery experience.",
-    links: [{ label: "View GitHub", href: "https://github.com/krishAI04" }]
+      "Normal route apps usually optimize only for distance or time, not personal safety. I solved this by building a women-safety focused platform that compares routes, highlights safer travel options, supports safety reports, and turns location data into a more useful decision for the user.",
+    links: [
+      { label: "Live Demo", href: "https://women-safety-d0vd.onrender.com", primary: true },
+      { label: "View GitHub", href: "https://github.com/krishAI04" }
+    ]
   }
 ];
 
 const workflow = [
-  ["01", "Problem", "Identify the pain point, target users, and minimum useful workflow."],
-  ["02", "Schema", "Map the data, relationships, and API shape before building screens."],
-  ["03", "Backend", "Create endpoints, validation, storage, and the logic that powers the app."],
-  ["04", "Frontend", "Turn backend behavior into clear interfaces with React or templates."],
-  ["05", "Integrate", "Connect APIs, maps, mobile demos, and third-party services carefully."],
-  ["06", "Validate", "Test flows, edge cases, and whether the product still feels usable."]
+  ["01", "Client Problem", "Understand where work is getting slow, scattered, or hard to measure."],
+  ["02", "Business Flow", "Turn that problem into a simple workflow users can actually follow."],
+  ["03", "Data & Logic", "Design the database, rules, permissions, and APIs behind the product."],
+  ["04", "Clean Interface", "Build screens that make the next action obvious instead of confusing."],
+  ["05", "Automation", "Add AI, email, maps, imports, or dashboards only where they reduce real effort."],
+  ["06", "Deploy & Improve", "Ship the product, test the important paths, and refine what users touch most."]
 ];
 
 const timeline = [
   {
     time: "2024 - Present",
     title: "Full-stack project ownership",
-    body: "Built Assetra, AQI Route, Shecure, Smart Grievance, and The Deven across Django, React, Node.js, MongoDB, SQLite, APIs, and mobile demos."
+    body: "Built BuildFlow CRM, Assetra, and Shecure across Django, React, Node.js, PostgreSQL, MongoDB, AI workflows, APIs, and deployed web products."
   },
   {
     time: "Hackathons",
     title: "Fast adaptation under pressure",
-    body: "Won a college hackathon with Shecure and participated at BIST College Bhopal with Smart Grievance."
+    body: "Won a college hackathon with Shecure by turning a safety problem into a working route and reporting product under time pressure."
   },
   {
     time: "Freelance",
@@ -142,7 +162,7 @@ const timeline = [
   }
 ];
 
-const roles = ["usable products.", "route APIs.", "Django backends.", "MERN applications.", "new stacks quickly."];
+const roles = ["CRMs that track every lead.", "dashboards owners understand.", "tools that replace spreadsheets.", "AI features that save manual effort.", "apps clients can actually use."];
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 36 },
@@ -336,43 +356,56 @@ function Navbar() {
 function HeroVisual() {
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 0.35], [0, reduceMotion ? 0 : -34]);
-  const rotate = useTransform(scrollYProgress, [0, 0.35], [0, reduceMotion ? 0 : 4]);
+  const y = useTransform(scrollYProgress, [0, 0.35], [0, reduceMotion ? 0 : -28]);
+  const rotate = useTransform(scrollYProgress, [0, 0.35], [0, reduceMotion ? 0 : 2]);
 
   return (
-    <motion.div style={{ y, rotate }} className="relative mx-auto aspect-square w-full max-w-md">
-      <div className="absolute inset-8 rounded-full border border-primary-strong/20" />
-      <div className="absolute inset-16 rounded-full border border-secondary/20" />
+    <motion.div style={{ y, rotate }} className="relative mx-auto w-full max-w-lg">
+      <div className="absolute -inset-6 rounded-[2rem] bg-primary-strong/10 blur-3xl" />
       <motion.div
-        className="glass-card top-light relative h-full overflow-hidden rounded-2xl p-5"
-        animate={reduceMotion ? {} : { y: [0, -10, 0] }}
-        transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
+        className="glass-card top-light relative overflow-hidden rounded-2xl p-5"
+        animate={reduceMotion ? {} : { y: [0, -8, 0] }}
+        transition={{ repeat: Infinity, duration: 7, ease: "easeInOut" }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-strong/15 via-transparent to-secondary/10" />
-        <div className="relative grid h-full grid-cols-2 grid-rows-2 gap-4">
-          <div className="glass-card rounded-xl p-4">
-            <Map className="mb-8 text-primary-strong" size={28} />
-            <div className="h-2 rounded-full bg-primary-strong/20">
-              <div className="h-full w-2/3 rounded-full bg-primary-strong" />
-            </div>
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-strong/16 via-transparent to-secondary/10" />
+        <div className="relative mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <p className="label-caps text-primary-strong">Client workflow</p>
+            <h3 className="mt-1 font-display text-xl font-semibold text-on-surface">From chaos to system</h3>
           </div>
-          <div className="glass-card rounded-xl p-4">
-            <Database className="mb-8 text-secondary" size={28} />
-            <p className="truncate font-code text-xs text-on-surface-variant">db.routes.find()</p>
-          </div>
-          <div className="glass-card col-span-2 rounded-xl p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <ServerCog className="text-primary-strong" size={24} />
-              <span className="font-code text-xs text-secondary">POST 200 OK</span>
-            </div>
-            <div className="space-y-2">
-              <div className="h-1.5 w-3/4 rounded bg-outline-variant" />
-              <div className="h-1.5 w-1/2 rounded bg-outline-variant" />
-            </div>
-          </div>
+          <div className="rounded-lg border border-secondary/30 bg-secondary/10 px-3 py-1 font-code text-xs text-secondary">Live</div>
         </div>
-        <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-primary-strong/30 bg-background shadow-glow">
-          <BrainCircuit className="text-primary-strong" size={42} />
+        <div className="relative grid gap-3">
+          {[
+            ["Messy leads", "Excel, calls, WhatsApp, ads"],
+            ["Smart workflow", "Assignment, status, follow-up"],
+            ["Owner clarity", "Revenue, conversion, team output"]
+          ].map(([title, body], index) => (
+            <motion.div
+              key={title}
+              className="rounded-xl border border-white/10 bg-background/65 p-4"
+              initial={false}
+              animate={reduceMotion ? {} : { x: [0, index === 1 ? 8 : -6, 0] }}
+              transition={{ repeat: Infinity, duration: 6 + index, ease: "easeInOut" }}
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-strong/12 font-code text-sm text-primary-strong">
+                  0{index + 1}
+                </div>
+                <div>
+                  <h4 className="font-display text-base font-semibold text-on-surface">{title}</h4>
+                  <p className="text-sm text-on-surface-variant">{body}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        <div className="relative mt-5 grid grid-cols-3 gap-3">
+          {["CRM", "AI", "Deploy"].map((item) => (
+            <div key={item} className="rounded-lg border border-primary-strong/15 bg-primary-strong/8 px-3 py-2 text-center font-code text-xs text-primary-strong">
+              {item}
+            </div>
+          ))}
         </div>
       </motion.div>
     </motion.div>
@@ -383,39 +416,48 @@ function Hero() {
   const typed = useTypewriter(roles);
 
   return (
-    <section id="home" className="container-page flex min-h-screen scroll-mt-24 flex-col items-center gap-14 pt-32 md:flex-row md:pt-24">
+    <section id="home" className="container-page flex min-h-[92dvh] scroll-mt-24 flex-col items-center gap-12 pb-16 pt-32 md:flex-row md:gap-14 md:pb-20 md:pt-24">
       <motion.div
         className="flex-1"
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.2, 1, 0.3, 1] }}
       >
-        <p className="label-caps mb-5 text-primary-strong">React / Django / Node / MongoDB</p>
-        <h1 className="max-w-3xl font-display text-4xl font-bold leading-tight text-on-surface md:text-6xl">
-          Full Stack Developer with a <span className="text-primary">Backend-Focused Mindset</span>
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary-strong/25 bg-primary-strong/10 px-3 py-1.5">
+          <Sparkles size={15} className="text-primary-strong" />
+          <span className="label-caps text-primary-strong">Full-stack developer for practical business apps</span>
+        </div>
+        <h1 className="max-w-4xl font-display text-4xl font-bold leading-tight text-on-surface md:text-6xl">
+          I turn messy business workflows into <span className="text-primary">clean web apps</span>
         </h1>
-        <p className="mt-5 h-8 font-code text-lg text-on-surface-variant">
+        <p className="mt-5 min-h-8 font-code text-base text-on-surface-variant md:text-lg">
           I build <span className="text-primary-strong">{typed}</span>
           <span className="ml-1 inline-block h-5 border-r-2 border-primary-strong align-[-3px]" />
         </p>
         <p className="mt-5 max-w-2xl text-base leading-7 text-outline md:text-lg">
-          I turn project ideas into working full-stack products: APIs, databases, maps, mobile demos, and React interfaces.
-          I am especially strong at learning new stacks quickly and shipping usable flows from messy requirements.
+          I help clients replace scattered spreadsheets, manual follow-ups, and confusing admin work with fast, usable systems: CRMs, dashboards, automation tools, safety apps, and asset platforms.
         </p>
+        <div className="mt-7 grid max-w-2xl grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {["Live deployed apps", "AI workflow features", "Frontend + backend", "Client-ready UI"].map((item) => (
+            <span key={item} className="rounded border border-white/10 bg-white/[0.04] px-3 py-1.5 font-code text-xs text-on-surface-variant">
+              {item}
+            </span>
+          ))}
+        </div>
         <div className="mt-8 flex flex-col gap-4 sm:flex-row">
           <a
             className="focus-ring inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-display text-sm font-semibold text-on-primary shadow-glow transition hover:opacity-90"
-            href="#projects"
+            href="#contact"
           >
-            View Projects
+            Discuss a Web App
             <ArrowUpRight size={18} />
           </a>
           <a
             className="glass-card glass-card-hover focus-ring inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-display text-sm font-semibold text-on-surface"
-            href="#contact"
+            href="#projects"
           >
-            Let's Connect
-            <Mail size={18} />
+            View Live Work
+            <ArrowUpRight size={18} />
           </a>
         </div>
       </motion.div>
@@ -426,18 +468,38 @@ function Hero() {
   );
 }
 
+function ProofStrip() {
+  return (
+    <motion.section
+      className="container-page pb-16 pt-2 md:pb-20"
+      variants={staggerParent}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.3 }}
+    >
+      <div className="grid overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl md:grid-cols-3">
+        {proofPoints.map(([value, label, body], index) => (
+          <motion.div key={label} className={`p-5 md:p-6 ${index > 0 ? "border-t border-white/10 md:border-l md:border-t-0" : ""}`} variants={staggerChild}>
+            <div className="mb-2 font-display text-2xl font-semibold text-primary-strong md:text-3xl">{value}</div>
+            <h3 className="mb-2 font-display text-lg font-semibold text-on-surface">{label}</h3>
+            <p className="leading-7 text-outline">{body}</p>
+          </motion.div>
+        ))}
+      </div>
+    </motion.section>
+  );
+}
+
 function About() {
   return (
-    <Section id="about" eyebrow="About" title="A practical builder with an adaptable stack.">
+    <Section id="about" eyebrow="About" title="I focus on the problem before the stack.">
       <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5 text-lg leading-8 text-on-surface-variant">
           <p>
-            I am currently pursuing B.Tech CSE at Jagran Lakecity University, Bhopal. My work is shaped by building real projects:
-            route planners, grievance systems, client apps, and full-stack dashboards.
+            I am currently pursuing B.Tech CSE at Jagran Lakecity University, Bhopal. My best work starts by asking what the user or business is struggling with, then shaping the app around that workflow.
           </p>
           <p>
-            I like the middle ground between backend logic and frontend experience. A good project, to me, is not just a nice screen;
-            it is a flow where APIs, data, validation, and UI all make sense together.
+            A good project is not just a nice screen. It needs the right data, permissions, validations, user flow, and deployment so it can solve the actual client problem.
           </p>
         </div>
         <motion.div className="grid gap-4 sm:grid-cols-2" variants={staggerParent} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.35 }}>
@@ -462,9 +524,45 @@ function About() {
   );
 }
 
+function Solutions() {
+  return (
+    <Section id="solutions" eyebrow="Solutions" title="Problems I can solve for clients.">
+      <div className="mb-8 max-w-3xl text-lg leading-8 text-on-surface-variant">
+        I am strongest when the project has a real workflow behind it: leads to manage, records to organize, reports to show, or repeated work that should be automated.
+      </div>
+      <motion.div
+        className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        variants={staggerParent}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.16 }}
+      >
+        {solutions.map(({ title, body, result, icon: Icon }, index) => (
+          <motion.article
+            key={title}
+            className="glass-card glass-card-hover top-light group rounded-2xl p-6"
+            variants={staggerChild}
+            whileHover={{ y: -8 }}
+            transition={{ duration: 0.25 }}
+          >
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-primary-strong/25 bg-primary-strong/10">
+              <Icon className={index % 2 === 0 ? "text-primary-strong" : "text-secondary"} size={25} />
+            </div>
+            <h3 className="mb-3 font-display text-xl font-semibold text-on-surface">{title}</h3>
+            <p className="mb-4 leading-7 text-on-surface-variant">{body}</p>
+            <div className="rounded-lg border border-secondary/20 bg-secondary/8 px-3 py-2 font-code text-xs leading-5 text-secondary">
+              Outcome: {result}
+            </div>
+          </motion.article>
+        ))}
+      </motion.div>
+    </Section>
+  );
+}
+
 function Skills() {
   return (
-    <Section id="skills" eyebrow="Skills" title="The technical arsenal, kept honest.">
+    <Section id="skills" eyebrow="Skills" title="The stack I use to turn ideas into products.">
       <motion.div
         className="grid gap-5 md:grid-cols-2 lg:grid-cols-4"
         variants={staggerParent}
@@ -497,7 +595,7 @@ function Skills() {
           <div>
             <p className="label-caps mb-2 text-secondary">Learning / exploring</p>
             <p className="max-w-2xl text-on-surface-variant">
-              These are technologies I am actively open to learning or applying next, including the Angular/TypeScript direction BOLD uses.
+              These are technologies I am actively open to applying next as projects grow more complex and production-focused.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -533,9 +631,9 @@ function Workflow() {
 function ProjectPreview({ project }) {
   if (project.visual === "image") {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_28%_20%,rgba(56,189,248,0.16),transparent_18rem),linear-gradient(135deg,rgba(10,15,18,0.96),rgba(5,8,22,1))] p-4 sm:p-5">
+      <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(circle_at_28%_20%,rgba(56,189,248,0.16),transparent_18rem),linear-gradient(135deg,rgba(10,15,18,0.96),rgba(5,8,22,1))] p-3">
         <img
-          className="max-h-full max-w-full rounded-xl border border-white/10 object-contain shadow-glow-soft transition duration-700 group-hover:scale-[1.025]"
+          className="h-full w-full rounded-xl border border-white/10 object-cover object-top shadow-glow-soft transition duration-700 group-hover:scale-[1.035]"
           src={project.image}
           alt={`${project.title} project preview`}
           loading="lazy"
@@ -597,10 +695,10 @@ function ProjectPreview({ project }) {
 
 function Projects() {
   return (
-    <Section id="projects" eyebrow="Projects" title="Selected works with real product shape.">
+    <Section id="projects" eyebrow="Projects" title="Projects presented as problems solved.">
       <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <p className="max-w-2xl text-on-surface-variant">
-          These projects show the range I want to keep building on: backend logic, maps, API integrations, mobile demos, and client-ready applications.
+          These are not just UI experiments. Each one solves a specific workflow problem and has a live version you can open.
         </p>
         <a className="label-caps inline-flex items-center gap-2 text-primary-strong hover:underline" href="https://github.com/krishAI04" target="_blank" rel="noreferrer">
           See all on GitHub
@@ -613,6 +711,10 @@ function Projects() {
             key={project.title}
             className={`glass-card glass-card-hover group overflow-hidden rounded-2xl ${index === 0 ? "md:col-span-2" : ""}`}
             variants={staggerChild}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: index * 0.06, ease: [0.2, 1, 0.3, 1] }}
           >
             <div className={`grid ${index === 0 ? "md:grid-cols-[1.05fr_0.95fr]" : ""}`}>
               <div className={`relative overflow-hidden ${index === 0 ? "min-h-72 md:h-full md:min-h-[420px]" : "h-72"}`}>
@@ -624,6 +726,7 @@ function Projects() {
                   <div>
                     <p className="label-caps mb-2 text-primary-strong">{project.label}</p>
                     <h3 className="font-display text-2xl font-semibold text-on-surface">{project.title}</h3>
+                    <p className="mt-2 font-code text-xs text-secondary">Problem solved product</p>
                   </div>
                   <project.icon className="shrink-0 text-primary-strong" size={26} />
                 </div>
@@ -664,28 +767,26 @@ function Projects() {
 
 function Mindset() {
   return (
-    <Section eyebrow="Mindset" title="How I want the work to feel.">
+    <Section eyebrow="Mindset" title="What clients can expect from my work.">
       <motion.div className="grid gap-5 md:grid-cols-3" variants={staggerParent} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
         <motion.div className="glass-card glass-card-hover top-light rounded-2xl p-7 md:col-span-2" variants={staggerChild}>
-          <h3 className="mb-3 font-display text-2xl font-semibold text-primary-strong">Product ownership</h3>
+          <h3 className="mb-3 font-display text-2xl font-semibold text-primary-strong">Problem ownership</h3>
           <p className="text-lg leading-8 text-outline">
-            I like owning the path from first idea to working demo: understanding the user, shaping data, writing endpoints,
-            wiring screens, and checking whether the result actually solves the problem.
+            I like owning the path from first client problem to working product: understanding the workflow, shaping the data, building the screens, and checking whether the final result saves time or improves clarity.
           </p>
         </motion.div>
         <motion.div className="glass-card glass-card-hover top-light rounded-2xl p-7 text-center" variants={staggerChild}>
           <ServerCog className="mx-auto mb-4 text-secondary" size={44} />
-          <h3 className="font-display text-xl font-semibold text-on-surface">Backend clarity</h3>
+          <h3 className="font-display text-xl font-semibold text-on-surface">Reliable logic</h3>
         </motion.div>
         <motion.div className="glass-card glass-card-hover top-light rounded-2xl p-7 text-center" variants={staggerChild}>
           <Sparkles className="mx-auto mb-4 text-tertiary" size={44} />
           <h3 className="font-display text-xl font-semibold text-on-surface">Adaptability</h3>
         </motion.div>
         <motion.div className="glass-card glass-card-hover top-light rounded-2xl p-7 md:col-span-2" variants={staggerChild}>
-          <h3 className="mb-3 font-display text-2xl font-semibold text-secondary">Agency and creator context</h3>
+          <h3 className="mb-3 font-display text-2xl font-semibold text-secondary">Client-friendly delivery</h3>
           <p className="text-lg leading-8 text-outline">
-            My freelance content work gives me a practical feel for client communication, YouTube workflows, deadlines, and
-            how social-media teams think about output, quality, and iteration.
+            My freelance background helps me communicate clearly, work with deadlines, and present software in a way that makes sense to non-technical clients too.
           </p>
         </motion.div>
       </motion.div>
@@ -733,11 +834,11 @@ function Contact() {
   }, [form]);
 
   return (
-    <Section id="contact" eyebrow="Contact" title="Initiate contact.">
+    <Section id="contact" eyebrow="Contact" title="Have a workflow that needs a web app?">
       <div className="grid gap-10 md:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-5">
           <p className="text-lg leading-8 text-on-surface-variant">
-            Interested in a collaboration, internship conversation, or project discussion? My inbox is open.
+            Send me the problem, the current workflow, and what you want users to do. I can help turn it into a practical web app plan or working build.
           </p>
           {[
             [Mail, "Email", "krish39yadav@gmail.com", "mailto:krish39yadav@gmail.com", "text-primary-strong"],
@@ -792,7 +893,7 @@ function Contact() {
               />
             </label>
             <button className="focus-ring inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-display text-sm font-semibold text-on-primary shadow-glow transition hover:opacity-90" type="submit">
-              Send Message
+              Start the Conversation
               <Mail size={18} />
             </button>
           </div>
@@ -835,10 +936,12 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <ProofStrip />
         <About />
+        <Solutions />
+        <Projects />
         <Skills />
         <Workflow />
-        <Projects />
         <Mindset />
         <Experience />
         <Contact />
