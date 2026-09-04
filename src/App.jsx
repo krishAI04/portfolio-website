@@ -38,15 +38,15 @@ const navItems = [
 
 const currentSkills = {
   Frontend: ["React", "Tailwind CSS", "JavaScript", "Responsive UI", "Framer Motion"],
-  Backend: ["Django", "Node.js", "Express.js", "REST APIs", "JWT Auth"],
+  Backend: ["Django", "Node.js", "Express.js", "Kotlin", "REST APIs", "JWT Auth"],
   Database: ["PostgreSQL", "MongoDB", "MySQL", "SQLite"],
   "Tools & APIs": ["Gemini API", "Render", "Postman", "GitHub", "Email Automation"]
 };
 
-const learningSkills = ["Angular", "TypeScript", "Next.js", "Docker", "Advanced AI Workflows", "Cloud Deployment"];
+const learningSkills = ["Rust", "Angular", "TypeScript", "Next.js", "Docker", "Advanced AI Workflows", "Cloud Deployment"];
 
 const proofPoints = [
-  ["3", "live products", "Deployed apps clients can open and test."],
+  ["7", "ranked projects", "Architecture-led work across AI, backend systems, and automation."],
   ["AI", "workflow automation", "CRM features for scoring, follow-ups, and summaries."],
   ["Full", "product ownership", "From database and APIs to UI, deployment, and polish."]
 ];
@@ -92,45 +92,103 @@ const solutions = [
 
 const projects = [
   {
+    rank: "01",
+    title: "Khetri",
+    label: "Evidence-Aware Smart Farming",
+    icon: BrainCircuit,
+    visual: "image",
+    image: "/khetri.png",
+    fit: "contain",
+    stack: ["React + TypeScript", "Express", "MongoDB", "FastAPI + ONNX", "React Native"],
+    description:
+      "Khetri turns farm context into explainable daily decisions for crop choice, irrigation, crop health, weather, and market signals. I helped shape a layered architecture: React web and Expo mobile clients share an Express API and MongoDB domain model, while a FastAPI + ONNX service runs crop-health inference. Decision engines preserve evidence, confidence, freshness, and offline-safe behaviour instead of presenting opaque AI outputs.",
+    links: [
+      { label: "View GitHub", href: "https://github.com/Devbysahilsingh/HackInMotion-RICR-HIM-1096", primary: true }
+    ]
+  },
+  {
+    rank: "02",
     title: "BuildFlow CRM",
     label: "AI CRM for Construction",
     icon: BrainCircuit,
     visual: "image",
     image: "/buildflow-thumbnail.png",
-    stack: ["React", "Django", "PostgreSQL", "Gemini AI", "Render"],
+    stack: ["React", "Django REST", "PostgreSQL", "FastAPI AI", "Celery + Redis"],
     description:
-      "Construction teams lose leads when calls, site visits, proposals, and follow-ups stay scattered across spreadsheets and chats. I solved this with a CRM that imports leads, assigns them to salespeople, tracks every stage, uses AI for scoring and follow-ups, and shows managers conversion and revenue performance.",
+      "I designed BuildFlow around the lead lifecycle: import, assignment, scoring, follow-up, site visit, proposal, and conversion. A React client consumes Django REST APIs backed by PostgreSQL, while a separate FastAPI service handles Gemini-powered scoring and drafting; Celery and Redis keep email work off the request path.",
     links: [
-      { label: "Live Demo", href: "https://contsruction-crm-website.onrender.com", primary: true },
-      { label: "View GitHub", href: "https://github.com/krishAI04" }
+      { label: "View GitHub", href: "https://github.com/krishAI04/contsruction-CRM-Website", primary: true }
     ]
   },
   {
+    rank: "03",
     title: "Assetra",
     label: "Asset Management System",
     icon: Layers3,
     visual: "image",
     image: "/assetra-thumbnail.png",
-    stack: ["Django", "Templates", "SQLite", "Dashboard UI"],
+    stack: ["Django", "Django REST Framework", "Kotlin", "SQLite", "OpenAPI"],
     description:
-      "Businesses often track assets in messy spreadsheets, making it hard to know what exists, where it is, and who is responsible for it. I solved this by building a clear asset management system with records, categories, status tracking, assignment details, and dashboard-style visibility.",
+      "Assetra is a firm-scoped estate and asset-management workflow. I structured it around a Django core domain for clients, beneficiaries, assets, documents, approvals, and audit logs, then exposed the same system through server-rendered operations screens and documented REST APIs. I also used Kotlin in the project work.",
     links: [
-      { label: "Live Demo", href: "https://assetra-cc39.onrender.com", primary: true },
-      { label: "View GitHub", href: "https://github.com/krishAI04" }
+      { label: "View GitHub", href: "https://github.com/krishAI04/assetra", primary: true }
     ]
   },
   {
-    title: "Shecure",
+    rank: "04",
+    title: "ShECURE",
     label: "Women Safety Platform",
     icon: ShieldCheck,
     visual: "image",
     image: "/shecure-thumbnail.png",
-    stack: ["React", "Node.js", "Express", "MongoDB", "OSRM"],
+    stack: ["React", "Node.js", "MongoDB", "OSRM", "k-NN"],
     description:
-      "Normal route apps usually optimize only for distance or time, not personal safety. I solved this by building a women-safety focused platform that compares routes, highlights safer travel options, supports safety reports, and turns location data into a more useful decision for the user.",
+      "Rather than optimize only for distance, ShECURE scores the safety of candidate routes. OSRM supplies route options; the system maps streets to data-driven safety estimates using a k-nearest-neighbours model, averages route scores, and keeps user feedback separate as a transparent confidence signal.",
     links: [
-      { label: "Live Demo", href: "https://women-safety-d0vd.onrender.com", primary: true },
-      { label: "View GitHub", href: "https://github.com/krishAI04" }
+      { label: "View GitHub", href: "https://github.com/krishAI04/Women-safety", primary: true }
+    ]
+  },
+  {
+    rank: "05",
+    title: "Product Browser",
+    label: "Scalable Product Discovery",
+    icon: Database,
+    visual: "image",
+    image: "/product.png",
+    fit: "contain",
+    stack: ["PostgreSQL", "Search", "Scalability"],
+    description:
+      "A product-browsing project focused on how catalog data should be modeled, queried, and surfaced as the collection grows. The core approach is a PostgreSQL-backed browsing experience designed around reliable filtering, predictable data access, and room to scale.",
+    links: []
+  },
+  {
+    rank: "06",
+    title: "AQI Route",
+    label: "Pollution-Aware Mobile Routing",
+    icon: Route,
+    visual: "image",
+    image: "/aqi route.png",
+    fit: "contain",
+    stack: ["Django", "OSMnx", "NetworkX", "Expo", "React Native"],
+    description:
+      "AQI Route compares paths by pollution exposure, not only distance. I separated routing and place APIs into a Django backend using OSMnx and NetworkX, then connected an Expo React Native client for GPS-led navigation and route choices on mobile.",
+    links: [
+      { label: "View GitHub", href: "https://github.com/krishAI04/AQI-route-final", primary: true }
+    ]
+  },
+  {
+    rank: "07",
+    title: "Payment Slip",
+    label: "Excel-to-PDF Business Automation",
+    icon: MessageSquareText,
+    visual: "image",
+    image: "/payment slip.png",
+    fit: "contain",
+    stack: ["React", "FastAPI", "Excel Parsing", "PDF", "ZIP Export"],
+    description:
+      "A session-only utility that turns FORM-XVII workbooks into downloadable payment slips. The API validates employee rows, identifies work-order sections, generates one PDF page per employee, groups them by work order, and returns a single ZIP without retaining uploaded data.",
+    links: [
+      { label: "View GitHub", href: "https://github.com/krishAI04/payment-slip", primary: true }
     ]
   }
 ];
@@ -456,7 +514,7 @@ function Hero() {
             className="glass-card glass-card-hover focus-ring inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-display text-sm font-semibold text-on-surface"
             href="#projects"
           >
-            View Live Work
+            Explore Projects
             <ArrowUpRight size={18} />
           </a>
         </div>
@@ -496,10 +554,10 @@ function About() {
       <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5 text-lg leading-8 text-on-surface-variant">
           <p>
-            I am currently pursuing B.Tech CSE at Jagran Lakecity University, Bhopal. My best work starts by asking what the user or business is struggling with, then shaping the app around that workflow.
+            I am a B.Tech CSE student at Jagran Lakecity University, Bhopal, building full-stack products around real workflows. I start with the decision a user needs to make or the task a team needs to finish, then design the data, backend rules, and interface to support it.
           </p>
           <p>
-            A good project is not just a nice screen. It needs the right data, permissions, validations, user flow, and deployment so it can solve the actual client problem.
+            My work spans AI-assisted CRM automation, firm-scoped asset workflows, safety scoring, pollution-aware routing, and document automation. I enjoy owning the complete path from problem framing and system architecture to a clear interface. I am also actively learning Rust and have used Kotlin alongside my web-stack work.
           </p>
         </div>
         <motion.div className="grid gap-4 sm:grid-cols-2" variants={staggerParent} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.35 }}>
@@ -633,7 +691,9 @@ function ProjectPreview({ project }) {
     return (
       <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(circle_at_28%_20%,rgba(56,189,248,0.16),transparent_18rem),linear-gradient(135deg,rgba(10,15,18,0.96),rgba(5,8,22,1))] p-3">
         <img
-          className="h-full w-full rounded-xl border border-white/10 object-cover object-top shadow-glow-soft transition duration-700 group-hover:scale-[1.035]"
+          className={`h-full w-full rounded-xl border border-white/10 shadow-glow-soft transition duration-700 group-hover:scale-[1.035] ${
+            project.fit === "contain" ? "object-contain" : "object-cover object-top"
+          }`}
           src={project.image}
           alt={`${project.title} project preview`}
           loading="lazy"
@@ -695,10 +755,10 @@ function ProjectPreview({ project }) {
 
 function Projects() {
   return (
-    <Section id="projects" eyebrow="Projects" title="Projects presented as problems solved.">
+    <Section id="projects" eyebrow="Selected work" title="Projects ranked by technical signal.">
       <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <p className="max-w-2xl text-on-surface-variant">
-          These are not just UI experiments. Each one solves a specific workflow problem and has a live version you can open.
+          Each project explains the problem, architecture, and engineering decision behind it. Deployment links are intentionally removed; source is linked where it is public.
         </p>
         <a className="label-caps inline-flex items-center gap-2 text-primary-strong hover:underline" href="https://github.com/krishAI04" target="_blank" rel="noreferrer">
           See all on GitHub
@@ -724,9 +784,9 @@ function Projects() {
               <div className="p-6">
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
-                    <p className="label-caps mb-2 text-primary-strong">{project.label}</p>
+                    <p className="label-caps mb-2 text-primary-strong">{project.rank} — {project.label}</p>
                     <h3 className="font-display text-2xl font-semibold text-on-surface">{project.title}</h3>
-                    <p className="mt-2 font-code text-xs text-secondary">Problem solved product</p>
+                    <p className="mt-2 font-code text-xs text-secondary">Architecture-led project</p>
                   </div>
                   <project.icon className="shrink-0 text-primary-strong" size={26} />
                 </div>
