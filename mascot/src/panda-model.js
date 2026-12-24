@@ -13,7 +13,7 @@ const DOWN = V(0, -1, 0), FRONT = V(0, 0, 1);
 
 /**
  * Panda in its still pose.
- * `full: true` adds separately moving fingers for pointing; websites leave it off to stay light.
+ * `full: true` adds what videos need: fingers that move one by one, thumbs and eyebrows. Websites leave it off to stay light.
  * Returns { isOver, root, parts, rest, feet, setHand, setFoot, dispose }. */
 export function buildPanda({ full = false } = {}) {
   const mat = (color, roughness = 0.78, extra) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
@@ -156,6 +156,13 @@ export function buildPanda({ full = false } = {}) {
     lid.rotation.x = LID_OPEN;
 
     pad(s * 1.2, -0.72, 0.2, 0.12, s * 0.2, 0.01, M.blush, 0.012);
+
+    if (full) {                                       // eyebrows show only with an expression
+      const brow = group('brow' + side, skull, on(s * 0.72, 0.9, 0.07));
+      brow.quaternion.setFromUnitVectors(FRONT, normal(s * 0.72, 0.9));
+      mesh(tube([V(-0.27, -0.03, 0), V(0, 0.05, 0.03), V(0.27, -0.03, 0)], 0.066, 16), M.ink, brow);
+      for (const x of [-0.27, 0.27]) mesh(ball(0.066, 12, 8), M.ink, brow, V(x, -0.03, 0));
+    }
   }
 
   /* glasses */
@@ -179,6 +186,12 @@ export function buildPanda({ full = false } = {}) {
   const mouth = group('mouth', skull);
   mesh(tube(smile.map(([x, y]) => on(x, y, 0.005)), 0.033, 40), M.ink, mouth).castShadow = false;
   for (const p of [smile[0], smile.at(-1)]) mesh(ball(0.033, 10, 8), M.ink, mouth, on(...p, 0.005));
+
+  if (full) {                                         // the same mouth turned down, for sad moments
+    const frown = group('frown', skull), down = [[-0.32, -0.97], [-0.2, -0.88], [0, -0.835], [0.2, -0.87], [0.33, -0.95]];
+    mesh(tube(down.map(([x, y]) => on(x, y, 0.012)), 0.034, 40), M.ink, frown).castShadow = false;
+    for (const p of [down[0], down.at(-1)]) mesh(ball(0.034, 10, 8), M.ink, frown, on(...p, 0.012));
+  }
 
   // Open, happy mouth. It hangs under the middle of the smile and stays hidden until an animation opens it.
   const openMouth = group('openMouth', skull, on(0.01, -0.9));
@@ -208,9 +221,13 @@ export function buildPanda({ full = false } = {}) {
     // fingers.rotation aims them; set.position.z is 0 for a loose paw and GRIP when wrapped around the laptop
     const fingers = group('fingers' + side, body), set = group('fingerSet' + side, fingers);
     const index = -s * 0.24, base = V(index, 0.1, 0.1);  // the pointing finger is the one nearest the body
-    const pointer = full ? group('pointer' + side, set, base) : null, others = full ? group('others' + side, set, V(0, 0.1, 0.1)) : null;
+    const own = full ? { [index]: group('pointer' + side, set, base), 0: group('middle' + side, set, V(0, 0.1, 0.1)), [-index]: group('outer' + side, set, V(-index, 0.1, 0.1)) } : {};
+    if (full) {                                       // the thumb points away from the fingers, on the pointing finger's side
+      const thumb = group('thumb' + side, set, V(index * 0.6, 0.12, 0.04));
+      mesh(new THREE.CapsuleGeometry(0.135, 0.4, 6, 16), M.ink, thumb, V(-s * 0.36, 0, 0)).rotation.z = Math.PI / 2;
+    }
     for (const x of [-0.24, 0, 0.24]) {
-      const at = V(x, 0.3 - Math.abs(x) * 0.12, 0.1), owner = full ? (x === index ? pointer : others) : set;
+      const at = V(x, 0.3 - Math.abs(x) * 0.12, 0.1), owner = own[x] || set;
       mesh(new THREE.CapsuleGeometry(0.115, 0.26, 5, 14), M.ink, owner, full ? at.sub(owner.position) : at).rotation.x = 0.12;
     }
     mesh(ball(1), M.ink, set, V(0, 0.08, -0.14), [0.35, 0.24, 0.34]);
@@ -275,6 +292,8 @@ export function buildPanda({ full = false } = {}) {
   const shared = mergeParts(root, parts);
   parts.openMouth.scale.setScalar(0.001);
   parts.openMouth.visible = false;
+  if (full) parts.frown.visible = false;
+  if (full) for (const k of ['R', 'L']) parts['brow' + k].visible = parts['thumb' + k].visible = false;
 
   /** Is this THREE.Ray (world space) over the panda? Two round shapes, so it is cheap on every mouse move. */
   const zones = [[parts.skull, 2.15], [parts.chest, 1.75]], ball3 = new THREE.Sphere();

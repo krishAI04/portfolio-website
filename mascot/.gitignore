@@ -12,3 +12,7 @@ CLAUDE.md
 
 # the finished panda is meant to be shared, even though the site ignores its own dist
 !dist/
+videos/out/
+videos/*.wav
+videos/*.mp3
+videos/*.m4a

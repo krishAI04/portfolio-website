@@ -4,7 +4,17 @@ const esbuild = require(require.resolve('esbuild', { paths: [process.env.ESBUILD
 const out = path.join(dir, 'preview', 'actor-check.bundle.cjs');
 esbuild.buildSync({ stdin: { contents: "export * from './src/panda-model.js'; export * from './src/panda-actor.js'; export * as THREE from 'three';", resolveDir: dir }, bundle: true, platform: 'node', format: 'cjs', outfile: out, nodePaths: process.env.THREE_FROM ? [process.env.THREE_FROM] : [] });
 const { buildPanda, PandaActor, THREE } = require(out); fs.unlinkSync(out);
+// Just enough of a page for the sign and phone pictures.
+const ctx = new Proxy({}, { get: (_, k) => (k === 'measureText' ? t => ({ width: t.length * 20 }) : () => {}), set: () => true });
+globalThis.document = { createElement: () => ({ getContext: () => ctx, width: 0, height: 0 }) };
 const scenes = {
+  'gestures (laptop)': a => a.standUp().present('left').present('right').count(3).thumbsUp().nod(3).shakeHead().leanIn('left').leanIn('right').leanIn(),
+  'gestures (free)': a => a.putLaptopAway().standUp().present('right').present('left').count(2).thumbsUp().swapLaptop(),
+  moods: a => a.feel('thinking').wait(1.5).feel('surprised').wait(1).feel('confused').wait(1).feel('oops').wait(1).feel('sad').wait(1).feel('thinking').wait(1).sayHello().feel('calm').celebrate(),
+  'moods standing': a => a.standUp().feel('thinking').wait(1).pointAt('left').walkTo(2).feel('calm').wait(1).swapLaptop().feel('thinking').wait(1).swapLaptop(),
+  props: a => a.standUp().showSign('Hi').walkTo(2).jump().showPhone().showSign('A', 'right').pointAt('left').showPhone(undefined, 'left').pointAt('left').takeLaptopOut('left').showSign('B').typeFor(1),
+  'in and out': a => a.enterFrom('left', -2).say('Hello there, my friend.').sayHello().leaveTo('right'),
+  talking: a => a.say('One two three.').say('Four five.').count(3).finishTalking().startAt(12).nod(),
   'stand, sit': a => a.standUp().sitDown(), walk: a => a.walkTo(4).walkTo(-4).walkTo(-3.5).walkTo(0), jump: a => a.standUp().jump(2),
   'point (laptop right)': a => a.standUp().pointAt('left').pointAt('up').pointAt('camera').pointAt('up left').pointAt('down left'),
   'point (laptop left)': a => a.standUp().swapLaptop().pointAt('right').pointAt('up').pointAt('camera').pointAt('up right').pointAt('down right').pointAt({ x: 5, y: 7 }),

@@ -15,5 +15,10 @@ export function createVideoStage(canvas, actor, options) {
     ground.material.opacity = Math.max(0.25, 1 - 0.5 * actor.height);
     renderer.render(scene, camera);
   };
-  return { ...stage, draw };
+  /** Any shape works: 1920 x 1080, or 1080 x 1920 for Shorts and Reels. */
+  const resize = (w, h) => {
+    stage.resize(w, h);
+    actor.edge = Math.tan(camera.fov * Math.PI / 360) * camera.position.z * camera.aspect + 3.2; // just out of sight
+  };
+  return { ...stage, resize, draw };
 }

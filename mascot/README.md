@@ -36,34 +36,49 @@ panda.pause(); panda.resume();
 - Visitors with animations turned off keep the still image and never download the 3D code. The same image shows if 3D isn't available.
 - It stops drawing when it is off screen or the tab is hidden, and lowers its own quality on slow devices.
 
-## Use it in videos
+## Make videos
 
-`src/panda-actor.js` is the panda with extra movements for videos. Websites never load it. List what it should do and it plays in order:
+You need ffmpeg and Chrome or Edge. Run `npm install` once, then:
+
+```
+node videos/make-video.cjs videos/example.js
+```
+
+The result is in `videos/out/`. To make your own, copy `videos/example.js` and change the list of movements:
 
 ```js
-import { buildPanda } from './src/panda-model.js';
-import { PandaActor } from './src/panda-actor.js';
-import { createVideoStage } from './src/video-stage.js';
-
-const actor = new PandaActor(buildPanda({ full: true }));
-const stage = createVideoStage(canvas, actor);
-stage.resize(1920, 1080);
-actor.sayHello().walkTo(-4).pointAt('right', 3).putLaptopAway().jump();
-// for every frame: actor.update(1 / 30); stage.draw();
+export default {
+  width: 1920, height: 1080, fps: 30,   // 1080 x 1920 for Shorts and Reels
+  background: null,                     // a colour such as '#cfe3e0' saves an .mp4; null is transparent
+  save: ['mov'],                        // transparent only: 'mov' for video editors, 'webm' for websites, or both
+  voice: 'my-voice.wav',                // optional: the mouth follows it and it is included in the video
+  play(panda) {
+    panda.enterFrom('left', -4).startAt(3.2).pointAt('right', 2).feel('surprised');
+  },
+};
 ```
+
+Movements play one after another. Talking and expressions carry on while the next movement starts.
 
 | Movement | What it does |
 |---|---|
-| `standUp()`, `sitDown()` | Changes position. Walking and jumping stand up by themselves. |
-| `walkTo(x)` | Walks there. 0 is the middle; stay between -7 and 7. |
-| `jump(times)` | Jumps in place. |
-| `pointAt(where, seconds)` | `left`, `right`, `up`, `up left`, `up right`, `down left`, `down right`, `camera`, or `{ x, y }`. Swaps the laptop over if it is in the way. |
-| `swapLaptop()` | Passes the laptop to the other paw. |
-| `putLaptopAway()`, `takeLaptopOut('left' or 'right')` | Hides it behind the back, or brings it out. |
-| `sayHello()`, `celebrate()`, `typeFor(seconds)`, `wait(seconds)` | Wave, happy hop, typing, pause. |
+| `enterFrom('left', x)`, `leaveTo('right')` | Walks in or out of the picture. |
+| `walkTo(x)` | 0 is the middle. In a wide video stay between -7 and 7. |
+| `standUp()`, `sitDown()`, `jump(times)` | Walking and jumping stand up by themselves. |
+| `pointAt(where, seconds)` | `left`, `right`, `up`, `up left`, `up right`, `down left`, `down right`, `camera`, or `{ x, y }`. |
+| `present('left', seconds)` | Open paw: "here it is". |
+| `count(3)`, `thumbsUp()`, `nod()`, `shakeHead()` | Counts to 3 at most. |
+| `leanIn('left', seconds)` | Takes a closer look; also `right` and `camera`. |
+| `sayHello()`, `celebrate()`, `typeFor(seconds)` | Wave, happy hop, typing. |
+| `feel(mood)` | `thinking`, `surprised`, `confused`, `oops`, `sad`; `calm` goes back to normal. |
+| `say('text')`, `finishTalking()` | Moves the mouth without sound, for when there is no recording. |
+| `swapLaptop()`, `putLaptopAway()`, `takeLaptopOut('right')` | |
+| `showSign('text')`, `showPhone('screenshot.png')`, `putPropAway()` | The picture goes beside the script. |
+| `wait(seconds)`, `startAt(seconds)` | `startAt` matches a movement to a moment in the recording. |
 
-Left and right are the viewer's. `node dev/build-preview.cjs actions` makes a page with a button for each one;
-`node dev/actor-check.cjs` checks them all; `node dev/website-check.cjs save` before a change and `compare` after it checks that the website panda still moves the same.
+Left and right are the viewer's. The panda frees a paw by itself when a movement needs it.
+`node dev/build-preview.cjs actions` makes a page with a button for each movement. After changing the code, run `node dev/actor-check.cjs`;
+`node dev/website-check.cjs save` before a change and `compare` after it checks that the website panda still moves the same.
 
 ## Change the panda
 

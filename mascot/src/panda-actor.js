@@ -1,5 +1,5 @@
-// The panda as a performer for videos: everything the website panda does, plus standing, walking,
-// jumping, pointing and handling the laptop. Give it a list of actions and it plays them in order.
+// The panda as a performer for videos: everything the website panda does, plus walking, jumping, pointing,
+// talking, expressions, gestures and holding things. Give it a list of actions and it plays them in order.
 //
 //   const actor = new PandaActor(buildPanda({ full: true }));
 //   actor.walkTo(-2).pointAt('right', 3).swapLaptop().putLaptopAway().jump();
@@ -10,6 +10,9 @@
 import * as THREE from 'three';
 import { PandaAnimator, Spring, track } from './panda-animator.js';
 import { GRIP } from './panda-model.js';
+import { MOODS, MOOD_KEYS } from './panda-moods.js';
+import { buildPhone, buildSign } from './panda-props.js';
+import { mouthFromText } from './voice.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const X = V(1, 0, 0), Y = V(0, 1, 0);
@@ -36,8 +39,9 @@ const JUMP = 1.45, OFF = 0.36, LAND = 0.9, HIGH = 1.25;
 const CROUCH = [[0, 0], [0.2, 1], [0.24, 1], [OFF, -0.1], [LAND, 0], [0.99, 0.85], [1.2, -0.08], [1.38, 0]];
 const STRETCH = [[0, 0], [0.2, -0.7], [0.4, 0.8], [0.62, 0], [LAND, 0.4], [0.98, -0.9], [1.14, 0.25], [1.3, 0]];
 
-/* Pointing */
+/* Gestures: a paw goes somewhere, holds, and comes back */
 const REACH = 0.45, ARM = 1.76;
+const COUNT = 0.75, TUCKED = 0.42;                                    // seconds per finger; length of a folded finger
 const DIRECTIONS = {
   left: [-1, 0.05, 0.3], right: [1, 0.05, 0.3], up: [0.25, 1, 0.3],
   'up left': [-0.8, 0.62, 0.3], 'up right': [0.8, 0.62, 0.3], 'down left': [-0.8, -0.5, 0.45], 'down right': [0.8, -0.5, 0.45],
@@ -49,6 +53,13 @@ const SWAP = 1.45, STOW = 1.25, HIDDEN = 0.86;                        // HIDDEN:
 const MIDDLE = V(0, 1.9, 2.36), MIDDLE_GRIP = V(0.55, -0.3, -0.7);    // both paws hold it here for a moment
 const BEHIND = new THREE.CatmullRomCurve3([V(1.5, 1.42, 1.55), V(2.2, 1.35, 0.8), V(2.02, 1.3, -0.4), V(1.2, 1.35, -1.15)]);
 
+/* Sign and phone: the paw goes behind the back and returns with it */
+const FETCH = 1.25;
+const HOLD = {
+  sign: { paw: V(2.0, 1.72, 1.15), turn: [0, 0.06, -0.24] },
+  phone: { paw: V(1.72, 2.02, 1.4), turn: [-0.04, -0.12, -0.1] },
+};
+
 export class PandaActor extends PandaAnimator {
   constructor(panda, options) {
     super(panda, options);
@@ -59,7 +70,14 @@ export class PandaActor extends PandaAnimator {
     this.roll = new Spring(110, 0.8); this.swing = new Spring(160, 0.9);
     this.steps = Object.fromEntries(SIDES.map(k => [k, { ...this.home(k, 0, 0), t: 1 }]));
     this.carry = 'L'; this.move = null;                               // the paw with the laptop, or null; a laptop action in progress
-    this.jumpT = this.pointT = 99; this.point = null;
+    this.jumpT = 99;
+    this.gesture = this.prop = this.headMove = this.lean = null;      // what the paw, the held thing, the head and the body are doing
+    this.edge = 13;                                                   // how far from the middle is out of sight; the video stage sets it
+    this.mood = MOODS.calm;
+    this.feeling = Object.fromEntries(MOOD_KEYS.map(k => [k, new Spring(k.startsWith('gaze') ? 260 : 130, 0.82)]));
+    this.speech = this.voice = null; this.voiceAt = 0;
+    this.talk = { open: 0, wide: 1 }; this.stress = new Spring(60, 0.9); this.chinSpring = new Spring(90, 0.95);
+    this.ready = [];                                                  // pictures still loading; wait for these before saving a video
     const { laptop } = panda.parts;
     this.atSide = { p: laptop.position.clone(), r: laptop.rotation.clone() };
   }
@@ -71,8 +89,32 @@ export class PandaActor extends PandaAnimator {
   /** Walk to a place on the stage: 0 is the middle, negative is left. The panda is about 5 wide. */
   walkTo(x) { return this.add('walkTo', x); }
   jump(times = 1) { for (let i = 0; i < times; i++) this.add('jump'); return this; }
+  /** Walks in from outside the picture ('left' or 'right') to x. Use it first. */
+  enterFrom(side, x = 0) { return this.add('enterFrom', side, x); }
+  leaveTo(side) { return this.add('leaveTo', side); }
   /** 'left', 'right', 'up', 'up left', 'up right', 'down left', 'down right', 'camera', or { x, y } on the stage. */
   pointAt(where, seconds = 2) { return this.add('pointAt', where, seconds); }
+  /** Open paw towards 'left' or 'right': "here it is". */
+  present(side, seconds = 2) { return this.add('present', side, seconds); }
+  /** Counts 1, 2, 3 on its fingers. */
+  count(to = 3) { return this.add('count', to); }
+  thumbsUp(seconds = 1.2) { return this.add('thumbsUp', seconds); }
+  nod(times = 2) { return this.add('nod', times); }
+  shakeHead(times = 2) { return this.add('shakeHead', times); }
+  /** Leans in for a closer look: 'left', 'right' or 'camera'. */
+  leanIn(where = 'camera', seconds = 2) { return this.add('leanIn', where, seconds); }
+  /** 'thinking', 'surprised', 'confused', 'oops', 'sad' or 'calm'. Stays until the next one; other actions carry on. */
+  feel(mood) { return this.add('feel', mood); }
+  /** Moves the mouth as if saying this. The next actions start straight away; the next say() waits its turn. */
+  say(text) { return this.add('say', text); }
+  finishTalking() { return this.add('finishTalking'); }
+  /** Follows a real voice: `track` comes from mouthFromSound(). `start` is when the recording begins. */
+  speakWith(track, start = 0) { this.voice = track; this.voiceAt = start; return this; }
+  showSign(text, side) { return this.add('showProp', 'sign', text, side); }
+  showPhone(image, side) { return this.add('showProp', 'phone', image, side); }
+  putPropAway() { return this.add('putPropAway'); }
+  /** Holds the next action until this moment of the video, to match a voice recording. */
+  startAt(seconds) { return this.add('startAt', seconds); }
   swapLaptop() { return this.add('swapLaptop'); }
   putLaptopAway() { return this.add('putLaptopAway'); }
   /** The side it appears on: 'right' (as in the still image) or 'left'. */
@@ -81,12 +123,16 @@ export class PandaActor extends PandaAnimator {
   celebrate() { return this.add('celebrate'); }
   typeFor(seconds = 3) { return this.add('typeFor', seconds); }
   wait(seconds) { return this.add('wait', seconds); }
-  get busy() { return !!this.now || this.queue.length > 0; }
+  get talking() { return !!this.speech && this.time - this.speech.start < this.speech.seconds; }
+  get busy() { return !!this.now || this.queue.length > 0 || this.talking; }
 
   /* ---------- the running order ---------- */
   /** Starts an action and returns a function that says when it is finished; null if something else must happen first. */
   start({ name, args }) {
     const first = (...need) => { this.queue.unshift({ name: need[0], args: need.slice(1) }, { name, args }); return null; };
+    // Makes sure a paw is empty; true if something had to be queued before this action.
+    const clear = k => (this.prop?.k === k || (this.prop && this.carry === k) ? (first('putPropAway'), true) : this.carry === k ? (first('swapLaptop'), true) : false);
+    const side = v => { if (v !== 'left' && v !== 'right') throw new Error(`${name} needs 'left' or 'right'`); return v === 'left' ? 'R' : 'L'; };
     const t0 = this.time, after = s => () => this.time - t0 >= s - 1e-6, done = () => true;
     switch (name) {
       case 'standUp': this.standing = true; return () => this.up >= UP;
@@ -100,14 +146,62 @@ export class PandaActor extends PandaAnimator {
       case 'jump':
         if (!this.standing) return first('standUp');
         this.jumpT = 0; return after(JUMP);
-      case 'pointAt': {
-        const point = this.aim(args[0]);
-        if (this.carry === point.k) return first('swapLaptop');
-        this.point = { ...point, seconds: args[1] }; this.pointT = 0;
-        return after(args[1] + REACH * 2);
+      case 'enterFrom': {
+        const m = sign(side(args[0]));
+        this.x = m * this.edge; this.standing = true; this.up = UP; this.goal = args[1];
+        this.heading.x = this.face = -m * TURN; this.speed = SPEED;    // already walking when it comes into view
+        for (const k of SIDES) Object.assign(this.steps[k], this.home(k, this.x, this.face), { t: 1 });
+        this.queue.unshift({ name: 'walkTo', args: [args[1]] }); return null;
       }
+      case 'leaveTo': this.queue.unshift({ name: 'walkTo', args: [sign(side(args[0])) * this.edge] }); return null;
+      case 'pointAt': {
+        const { k, dir, arm, ahead } = this.aim(args[0]);
+        if (clear(k)) return null;
+        const palm = Math.abs(dir.y) > 0.8 ? V(0, 0.2, 1) : V(0, -1, 0.15);
+        return this.begin({ k, dir, palm, arm, reach: ARM, look: ahead ? 0 : 1, turn: ahead ? -0.18 : 0.1, seconds: args[1], mouth: 0.8, fingers: () => [2.05, TUCKED, TUCKED, 0] });
+      }
+      case 'present': {
+        const k = side(args[0]), m = sign(k);
+        if (clear(k)) return null;
+        return this.begin({ k, dir: V(m * 0.85, 0.16, 0.5), palm: V(0, 1, 0.55), arm: V(m * 0.82, -0.2, 0.55), reach: 1.6, look: 0.8, turn: 0.12, seconds: args[1], mouth: 0.8, fingers: () => [1.15, 1.15, 1.1, 0.75] });
+      }
+      case 'count': {
+        const k = this.free, m = sign(k), n = clamp(Math.round(args[0]), 1, 3);
+        if (clear(k)) return null;
+        const up = (t, i) => (i < n ? track([[0, TUCKED], [REACH + i * COUNT, TUCKED], [REACH + i * COUNT + 0.13, 1.5], [REACH + i * COUNT + 0.24, 1.35]], t) : TUCKED);
+        return this.begin({ k, dir: V(m * 0.1, 1, 0.05), palm: V(0, 0, 1), spot: V(m * 2.24, 2.72, 1), look: 0, turn: 0, seconds: n * COUNT + 0.35, fingers: t => [up(t, 0), up(t, 1), up(t, 2), 0],
+          beat: t => { const u = (t - REACH) % COUNT; return t > REACH && t < REACH + n * COUNT ? Math.sin(Math.PI * clamp(u / 0.3, 0, 1)) : 0; } });
+      }
+      case 'thumbsUp': {
+        const k = this.free, m = sign(k);
+        if (clear(k)) return null;
+        return this.begin({ k, dir: V(-m, 0, 0.15), palm: V(0, 0, -1), spot: V(m * 1.62, 1.98, 1.5), look: 0, turn: -0.08, seconds: args[0], mouth: 0.9, fingers: () => [TUCKED, TUCKED, TUCKED, 1], beat: t => Math.sin(Math.PI * clamp((t - 0.42) / 0.3, 0, 1)) });
+      }
+      case 'nod': case 'shakeHead': this.headMove = { name, times: args[0], t: 0 }; return () => !this.headMove;
+      case 'leanIn':
+        if (args[0] !== 'camera') side(args[0]);
+        this.lean = { m: args[0] === 'camera' ? 0 : sign(side(args[0])), seconds: args[1], t: 0 }; return () => !this.lean;
+      case 'feel':
+        if (!MOODS[args[0]]) throw new Error(`Feel what? Use ${Object.keys(MOODS).join(', ')}`);
+        this.mood = MOODS[args[0]]; return done;
+      case 'say': return () => !this.talking && !!(this.speech = { ...mouthFromText(args[0]), start: this.time });
+      case 'finishTalking': return () => !this.talking;
+      case 'startAt': return () => this.time >= args[0] - 1e-6;
+      case 'showProp': {
+        const [kind, what, where] = args, k = where ? side(where) : this.free;
+        if (this.prop) return first('putPropAway');
+        if (clear(k)) return null;
+        const mesh = (kind === 'sign' ? buildSign : buildPhone)(what);
+        if (mesh.ready) this.ready.push(mesh.ready);
+        this.panda.parts.body.add(mesh);
+        this.prop = { kind, mesh, k, t: 0, away: false }; return () => this.prop.t >= FETCH;
+      }
+      case 'putPropAway':
+        if (!this.prop) return done;
+        this.prop.away = true; return () => !this.prop;
       case 'swapLaptop':
         if (!this.carry) return done;
+        if (this.prop) return first('putPropAway');
         this.move = { kind: 'swap', k: this.carry, t: 0 }; return () => !this.move;
       case 'putLaptopAway':
         if (!this.carry) return done;
@@ -115,18 +209,22 @@ export class PandaActor extends PandaAnimator {
       case 'takeLaptopOut': {
         const k = args[0] === 'left' ? 'R' : 'L';
         if (this.carry) return this.carry === k ? done : first('swapLaptop');
+        if (this.prop?.k === k) return first('putPropAway');
         this.move = { kind: 'out', k, t: STOW }; return () => !this.move;
       }
-      case 'sayHello': this.wave(); return after(3);
-      case 'celebrate': this.happy(); return after(2.4);
+      case 'sayHello': if (clear(this.free)) return null; this.wave(); return after(3);
+      case 'celebrate': if (clear(this.free)) return null; this.happy(); return after(2.4);
       case 'typeFor':
         if (this.standing) return first('sitDown');
+        if (this.prop) return first('putPropAway');
         if (this.carry !== 'L') return first('takeLaptopOut', 'right');
         this.play('typing');
         return () => { if (this.time - t0 >= args[0] + 1.6) this.play('idle'); return this.mode === 'idle' && this.sit <= 0; };
       default: throw new Error(`The panda doesn't know "${name}"`);
     }
   }
+
+  begin(gesture) { gesture.dir.normalize(); this.gesture = { ...gesture, t: 0 }; return () => !this.gesture; }
 
   /** Which paw points, and which way. The arm keeps clear of the big head; the finger does the exact aiming. */
   aim(where) {
@@ -199,7 +297,7 @@ export class PandaActor extends PandaAnimator {
   prepare(dt, hands) {
     const { parts: P, root } = this.panda;
     this.up = clamp(this.up + (this.standing ? dt : -dt), 0, UP);
-    this.jumpT += dt; this.pointT += dt;
+    this.jumpT += dt;
     this.walk(dt);
     root.position.x = this.x; root.rotation.y = this.heading.x;
 
@@ -233,7 +331,9 @@ export class PandaActor extends PandaAnimator {
       f.set(mix(1.5, 2.75, this.stand) - 1.5 * Math.max(0, fly), m * -mix(0.35, 0.15, this.stand), m * -0.3 * Math.max(0, fly));
     }
     this.laptop(dt, hands, 0.3 * drag - 0.5 * this.bob);
-    this.pointing(hands);
+    this.holding(dt, hands);
+    this.express(dt, hands);
+    this.gesturing(dt, hands);
   }
 
   /* ---------- laptop ---------- */
@@ -285,35 +385,137 @@ export class PandaActor extends PandaAnimator {
     }
   }
 
-  /* ---------- pointing ---------- */
-  pointing(hands) {
-    const t = this.pointT, p = this.point;
-    if (!p || t > p.seconds + REACH * 2) return;
-    const { parts: P } = this.panda, { k, dir, arm } = p, m = sign(k), h = hands[k], end = REACH + p.seconds;
+  /* ---------- sign and phone ---------- */
+  holding(dt, hands) {
+    const p = this.prop;
+    if (!p) return;
+    p.t = clamp(p.t + (p.away ? -dt : dt), 0, FETCH);
+    if (p.away && p.t <= 0) {
+      p.mesh.removeFromParent();
+      p.mesh.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+      this.prop = null; return;
+    }
+    const { parts: P } = this.panda, { k, t, mesh } = p, m = sign(k), h = hands[k], pose = HOLD[p.kind];
+    const back = track([[0, 0], [0.45, 1]], t), out = track([[0.45, 1], [1.02, 0]], t), show = track([[0.72, 0], [1.16, 1.04], [FETCH, 1]], t);
+    h.p.lerp(flip(BEHIND.getPoint(1), k), back); h.p.x += m * 0.75 * Math.sin(Math.PI * back);
+    if (t > 0.45) h.p.copy(flip(BEHIND.getPoint(out), k)).lerp(flip(pose.paw, k), show);
+    h.hint.lerp(V(m, -0.45, -0.5), back);
+    const f = P['fingers' + k].rotation, grip = track([[0.3, 0], [0.45, 1]], t);
+    f.set(mix(f.x, 0, grip), mix(f.y, m * 0.3, grip), mix(f.z, 0, grip));
+    P['fingerSet' + k].position.z = GRIP * grip; P['pads' + k].visible = grip < 0.5;
+    mesh.visible = t > 0.45;
+    mesh.scale.setScalar(mix(0.3, 1, track([[0.5, 0], [1.05, 1]], t)));
+    const sway = 0.02 * Math.sin(this.time * 1.4) - 0.5 * this.roll.x;  // it swings a little when the panda moves
+    mesh.rotation.set(pose.turn[0], m * pose.turn[1], m * (pose.turn[2] - 1.1 * (1 - Math.min(1, show))) + sway);
+    P.head.rotation.z += m * 0.04 * show;
+  }
+
+  /* ---------- face, voice, nodding, leaning ---------- */
+  express(dt, hands) {
+    const { parts: P } = this.panda, m = this.free === 'R' ? 1 : -1, F = {};
+    for (const key of MOOD_KEYS) F[key] = this.feeling[key].step(this.mood[key] || 0, dt);
+    this.F = F;
+    P.head.rotation.x += F.pitch; P.head.rotation.y += F.yaw; P.head.rotation.z += F.roll; P.head.position.y += F.lift;
+    for (const k of SIDES) {
+      const s = sign(k), odd = k === 'R' ? 1 : -1;
+      P['gaze' + k].rotation.y += F.gazeX; P['gaze' + k].rotation.x += F.gazeY;
+      P['ear' + k].rotation.z -= s * (F.ears + Math.max(0, odd * F.earOdd));
+      const brow = P['brow' + k], seen = clamp(F.brow, 0, 1);
+      brow.visible = seen > 0.18;
+      brow.scale.setScalar(Math.max(0.001, seen));
+      brow.position.y += F.browY + Math.max(0, odd * F.browOdd) - 0.12 * (1 - seen);
+      brow.rotation.z += -s * F.browTilt;
+    }
+    // Thinking: the empty paw goes to the chin.
+    const k = this.free, chin = clamp(F.chin, 0, 1) * (this.prop?.k === k || this.move ? 0 : 1);
+    this.chin = clamp(this.chinSpring.step(chin, dt), 0, 1);
+    if (this.chin > 0.01) {
+      hands[k].p.lerp(V(-m * 0.5, 2.36, 1.72), this.chin); hands[k].hint.lerp(V(-m * 0.7, -1, 0), this.chin);
+      hands[k].p.z += 0.3 * Math.sin(Math.PI * this.chin);
+      this.shape(k, V(m * 0.25, 1, 0.1), V(0, 0, -1), [1.25, TUCKED, TUCKED, 0], this.chin);
+    }
+
+    // Talking: the mouth follows the sound; the head gives small accents.
+    const t = this.time + 0.03, v = this.talking ? this.speech.at(this.time - this.speech.start) : this.voice ? this.voice.at(t - this.voiceAt) : { open: 0, wide: 1 };
+    this.talk = v;
+    const stress = this.stress.step(v.open, dt);
+    P.head.rotation.x += 0.055 * stress; P.head.position.y -= 0.03 * stress;
+    P.head.rotation.z += 0.03 * stress * Math.sin(this.time * 1.9); P.head.rotation.y += 0.05 * stress * Math.sin(this.time * 1.27);
+
+    const n = this.headMove;
+    if (n) {
+      n.t += dt;
+      const one = n.name === 'nod' ? 0.46 : 0.56, end = one * n.times, u = n.t / one;
+      const fade = track([[0, 0], [0.1, 1], [end - 0.12, 0.75], [end, 0]], n.t);
+      if (n.name === 'nod') { const down = Math.sin(2 * Math.PI * u - 0.6); P.head.rotation.x += (0.17 * down + 0.05) * fade; for (const k of SIDES) P['gaze' + k].rotation.x -= 0.1 * down * fade; }
+      else { const turn = Math.sin(2 * Math.PI * u); P.head.rotation.y += 0.3 * turn * fade; for (const k of SIDES) { P['gaze' + k].rotation.y -= 0.22 * turn * fade; P['ear' + k].rotation.z += 0.08 * Math.cos(2 * Math.PI * u) * fade; } }
+      if (n.t >= end) this.headMove = null;
+    }
+
+    const l = this.lean;
+    if (l) {
+      l.t += dt;
+      const w = track([[0, 0], [0.15, -0.1], [0.65, 1.04], [0.85, 1], [0.65 + l.seconds, 1], [1.2 + l.seconds, 0]], l.t);
+      P.body.rotation.z -= l.m * 0.17 * w; P.body.rotation.x += (l.m ? 0.07 : 0.2) * w; P.body.rotation.y += l.m * 0.22 * w;
+      P.head.rotation.y += l.m * 0.24 * w; P.head.rotation.x -= (l.m ? 0 : 0.12) * w; P.head.rotation.z += (l.m ? -l.m * 0.04 : 0.09) * w;
+      P.head.position.z += 0.14 * w;
+      for (const k of SIDES) P['gaze' + k].rotation.y += l.m * 0.38 * w;
+      if (l.t >= 1.2 + l.seconds) this.lean = null;
+    }
+  }
+
+  smile(open) {
+    const { openMouth, mouth } = this.panda.parts, F = this.F, speaking = this.talking || (this.voice && this.time < this.voiceAt + this.voice.seconds);
+    const said = this.talk.open > 0.03 ? 0.12 + 1.15 * this.talk.open : 0;
+    const o = speaking ? Math.max(said, 0.6 * F.round) : Math.max(open, F.round);
+    super.smile(Math.max(0, o));
+    // Larger than the website's happy mouth, so speech reads from a distance.
+    openMouth.scale.x *= speaking ? 1.25 * this.talk.wide : 1 - 0.12 * Math.max(0, F.round);
+    openMouth.scale.y *= speaking ? 1.3 : 1 + 0.35 * Math.max(0, F.round);
+    // The smile flattens, then turns down.
+    const { frown } = this.panda.parts, turn = 1 - F.flat;
+    mouth.visible = turn > 0; frown.visible = turn <= 0;
+    mouth.scale.y = Math.max(0.12, turn); mouth.position.y = -0.87 * (1 - mouth.scale.y);
+    frown.scale.y = clamp(-turn * 1.4, 0.12, 1.1); frown.position.y = -0.9 * (1 - frown.scale.y); frown.position.z = 0.05 * (1 - Math.min(1, frown.scale.y));
+    mouth.scale.x *= speaking ? mix(1, 0.9 + 0.1 * this.talk.wide, this.talk.open) : 1;
+    mouth.position.z += 0.1 * clamp(F.flat, 0, 1);
+  }
+
+  /* ---------- paws ---------- */
+  /** Turns a paw so the fingers point along `dir` with the palm facing `palm`. Lengths: pointing finger, middle, outer, thumb. */
+  shape(k, dir, palm, [pointer, middle, outer, thumb], w) {
+    const { parts: P } = this.panda, y = dir.clone().normalize(), z = palm.clone().addScaledVector(y, -palm.dot(y)).normalize();
+    P['fingers' + k].quaternion.slerp(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z)), w);
+    for (const [part, long] of [['pointer', pointer], ['middle', middle], ['outer', outer]]) {
+      const thick = long > 1.3 ? 1.25 : 1;
+      P[part + k].scale.set(mix(1, thick, w), mix(1, long, w), mix(1, thick, w));
+    }
+    if (pointer > 1.6) P['pointer' + k].position.x *= 1 - 0.45 * w;
+    P['thumb' + k].visible = thumb * w > 0.05; P['thumb' + k].scale.setScalar(Math.max(0.001, thumb * w));
+    if (w > 0.4 && (middle < 1 || outer < 1)) P['pads' + k].visible = false; // they belong to open fingers
+  }
+
+  gesturing(dt, hands) {
+    const g = this.gesture;
+    if (!g) return;
+    const t = g.t += dt, { parts: P } = this.panda, { k, dir } = g, m = sign(k), h = hands[k], end = REACH + g.seconds;
+    if (t >= end + REACH) { this.gesture = null; return; }
     const out = track([[0, 0], [0.13, -0.08], [REACH, 1.04], [REACH + 0.14, 1], [end, 1], [end + REACH, 0]], t), w = clamp(out, 0, 1);
-    const nudge = Math.sin(Math.PI * clamp((t - 0.95) / 0.34, 0, 1));    // one small "look here"
-    const goal = P['upperArm' + k].position.clone().addScaledVector(arm, ARM - 0.16 * nudge);
+    const nudge = g.beat ? g.beat(t) : Math.sin(Math.PI * clamp((t - 0.95) / 0.34, 0, 1)); // one small "look here"
+    const goal = g.spot ? g.spot.clone() : P['upperArm' + k].position.clone().addScaledVector(g.arm.clone().normalize(), g.reach - 0.16 * nudge);
+    if (g.spot) goal.y += 0.13 * nudge;
     h.p.lerp(goal, out);
     h.p.x += m * 0.25 * Math.sin(Math.PI * w);
     h.hint.lerp(V(m * 0.3, -1, -0.2), w);
-
-    // One finger out, the others tucked in, palm down.
-    const palm = V(0, -1, 0.15), hand = P['fingers' + k];
-    if (Math.abs(dir.y) > 0.8) palm.set(0, 0.2, 1);
-    palm.addScaledVector(dir, -palm.dot(dir)).normalize();
-    const aim = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir.clone().cross(palm), dir, palm));
-    hand.quaternion.slerp(aim, w);
-    P['pointer' + k].scale.set(mix(1, 1.25, w), mix(1, 2.05, w), mix(1, 1.25, w)); P['pointer' + k].position.x *= 1 - 0.45 * w;
-    P['others' + k].scale.set(1, mix(1, 0.42, w), 1);
-    if (w > 0.4) P['pads' + k].visible = false;                       // they belong to open fingers
+    this.shape(k, dir, g.palm, g.fingers(t), w);
 
     // Eyes and head go to the thing first, then back to the viewer.
-    const there = track([[0, 0], [0.3, 1], [0.45 + p.seconds * 0.5, 1], [0.85 + p.seconds * 0.5, 0]], t) * (p.ahead ? 0 : 1);
+    const there = track([[0, 0], [0.3, 1], [0.45 + g.seconds * 0.5, 1], [0.85 + g.seconds * 0.5, 0]], t) * g.look;
     P.head.rotation.y += 0.38 * dir.x * there; P.head.rotation.x -= 0.28 * dir.y * there;
     for (const s of SIDES) { P['gaze' + s].rotation.y += 0.42 * dir.x * there; P['gaze' + s].rotation.x -= 0.3 * dir.y * there; }
-    P.body.rotation.y += (p.ahead ? -m * 0.18 : m * 0.1) * w; P.body.rotation.z += -m * (0.05 * w - 0.02 * nudge);
-    P.head.rotation.z += m * 0.05 * w;
-    this.mouthOpen = Math.max(this.mouthOpen, track([[0.2, 0], [0.45, 0.8], [end - 0.3, 0.8], [end, 0]], t));
+    P.body.rotation.y += m * g.turn * w; P.body.rotation.z += -m * (0.05 * w - 0.02 * nudge);
+    P.head.rotation.z += m * 0.05 * w; P.head.position.y += g.spot ? 0.03 * nudge : 0;
+    if (g.mouth) this.mouthOpen = Math.max(this.mouthOpen, track([[0.2, 0], [0.45, g.mouth], [end - 0.3, g.mouth], [end, 0]], t));
   }
 
   /* ---------- last: plant the feet, whatever the body has done ---------- */
@@ -331,5 +533,17 @@ export class PandaActor extends PandaAnimator {
       setFoot(k, { hip: sit.hip.clone().lerp(flip(HIP, k), w), foot: foot.applyMatrix4(inverse), turn: sit.turn.clone().slerp(turnBack.clone().multiply(turn), w) });
     }
     super.finish(hands);
+    if (this.prop) this.prop.mesh.position.copy(P['paw' + this.prop.k].position).add(V(0, 0, 0.3)); // between the palm and the fingers
+    // Eyelids last, on top of the blinking.
+    const F = this.F;
+    for (const k of SIDES) {
+      // Smaller pupils stay just above the white of the eye, and return to normal size while the eye blinks.
+      const p = 1 - Math.max(0, F.pupil) * clamp(-P['lid' + k].rotation.x / 1.2, 0, 1);
+      P['gaze' + k].scale.set(p, p, Math.max(1, Math.sqrt((0.995 - p * p * 0.376) / 0.624)));
+    }
+    if (this.joy < 0.01) for (const k of SIDES) {
+      const low = clamp(F.lid + (k === 'L' ? F.lidOdd : 0), 0, 0.8), lid = P['lid' + k].rotation;
+      lid.x = lid.x + (0.08 - lid.x) * low - 0.2 * F.wide * clamp(-lid.x / 2.4, 0, 1);
+    }
   }
 }
