@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildFlow CRM demo | Krish Yadav</title>
+<meta name="description" content="Try a CRM for construction companies in your browser. No login. Follow one enquiry from first message to signed project.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M8 24V14h4v10zm6 0V8h4v16zm6 0v-7h4v7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root { --font: Inter, system-ui, sans-serif; --ink: #111827; --page: #f6f8fb; --app: #f6f8fb; --band: #0a37c4; --band-soft: #dbe5ff; --brand: #2563eb; --cta: #ffc53d; --on-cta: #1c1503; --focus: #f59e0b; --ring: rgb(37 99 235 / .5);
+  --side: #fff; --side-ink: #111827; --side-hover: #eef3fd; --line: #e2e7ef; --line-strong: #b9c4d6; --badge: #e8eefb; --muted: #5a677b; --muted-strong: #3d495c;
+  --good: #14623a; --good-bg: #dcf5e6; --bad: #a31d1d; --bad-bg: #fde5e5; --wait: #8a4b00; --wait-bg: #fff0d2;
+  --h1: 800 clamp(36px, 5.4vw, 64px)/1.04 var(--font); --h1-track: -.03em; --h2: 800 26px/1.2 var(--font); --h2big: 800 clamp(28px, 3.4vw, 42px)/1.12 var(--font); }
+.board { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.col { background: #e9eef7; border-radius: 10px; padding: 10px; min-width: 0; }
+.col h3 { font-size: 15px; display: flex; justify-content: space-between; margin-bottom: 8px; }
+.lead { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.lead:hover { border-color: var(--brand); }
+.lead b { display: block; } .lead span { font-size: 14px; color: var(--muted); display: block; }
+.lead.mine { border: 2px solid var(--brand); }
+.form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; margin-bottom: 18px; }
+.form label { font-size: 14px; font-weight: 600; display: grid; gap: 4px; }
+.form input, .form select { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 10px; background: #fff; font-weight: 400; width: 100%; }
+.rail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 18px; }
+.rail li { font-size: 14px; font-weight: 600; color: var(--muted); border-top: 5px solid #d5dce8; padding-top: 6px; transition: border-color .4s; }
+.rail li.on { border-color: var(--brand); color: var(--ink); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin-top: 10px; } .facts dt { color: var(--muted); } .facts dd { font-weight: 600; }
+.stack { display: grid; gap: 16px; align-content: start; }
+.score { display: flex; gap: 18px; align-items: center; margin-top: 10px; }
+.score strong { font-size: 54px; line-height: 1; font-weight: 800; color: var(--brand); }
+.score li { font-size: 15px; display: flex; gap: 8px; } .score li b { min-width: 32px; }
+.bubble { background: #dff7d6; border-radius: 10px 10px 10px 2px; padding: 12px 14px; margin: 10px 0; }
+.paper { border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin-top: 10px; background: #fcfdff; }
+.paper p { margin-top: 6px; font-size: 15px; } .paper .total { font-size: 21px; font-weight: 800; }
+.bars li { display: grid; grid-template-columns: 108px 1fr 30px; gap: 10px; align-items: center; padding: 5px 0; font-size: 15px; }
+.bars i { display: block; height: 18px; border-radius: 4px; background: var(--brand); min-width: 3px; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.bars b { text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+@media (max-width: 860px) { .form { grid-template-columns: 1fr 1fr; } .form .act { grid-column: 1 / -1; } .rail { gap: 4px; } .rail li { font-size: 12px; } .board { grid-template-columns: repeat(5, 210px); } }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top"><a href="../../">Krish Yadav</a><a data-chat target="_blank" rel="noopener">Message on WhatsApp</a></div>
+  <h1>Every building enquiry, followed until it's signed.</h1>
+  <p class="lede">BuildFlow is software I built for construction companies. Try it here: no login, sample data, about 30 seconds.</p>
+  <div class="starts"><button class="cta" data-tour>Play the 30-second tour</button><a class="ghost" href="#app">Or click around yourself</a></div>
+</div></header>
+
+<main>
+<section class="window wrap" id="app" aria-label="BuildFlow CRM demo"><nav class="side" aria-label="Demo app"></nav><div class="main" id="view"></div></section>
+
+<section class="why wrap">
+  <h2>What this fixes for a business</h2>
+  <ul>
+    <li><h3>No enquiry gets forgotten</h3><p>Each one has an owner and a next step, instead of sitting in a WhatsApp chat or an Excel sheet.</p></li>
+    <li><h3>The team calls the best ones first</h3><p>The score shows who has the budget and wants to start soon.</p></li>
+    <li><h3>The owner sees everything</h3><p>What was won, what is stuck and who is selling, without asking anyone for a report.</p></li>
+  </ul>
+</section>
+<section class="end wrap">
+  <h2>Yours doesn't have to be about construction.</h2>
+  <p>The same idea works for a clinic, a coaching class, a dealer or a workshop. Tell me how your work runs today and I'll tell you what I'd build.</p>
+  <a class="cta" data-chat target="_blank" rel="noopener">Message me on WhatsApp</a><a class="plain" href="mailto:krish39yadav@gmail.com?subject=Software%20for%20my%20business">or send an email</a>
+  <p class="note">This is a short version of the real app. The people and numbers are made up, the messages and proposal are samples, and nothing you type is saved or sent. The full app adds staff logins, a database, Excel import, email and PDF proposals.</p>
+</section>
+</main>
+
+<script src="../kit.js"></script>
+<script>
+const STAGES = ['New', 'Contacted', 'Site visit', 'Proposal sent', 'Won'];
+const TEAM = [{ n: 'Aarti Verma', c: ['Indore', 'Bhopal'] }, { n: 'Rohan Desai', c: ['Raipur', 'Bilaspur'] }, { n: 'Sameer Khan', c: ['Nagpur', 'Pune'] }];
+const TIMES = { now: 'Right away', month: 'Within a month', quarter: 'In 3 months', unsure: 'Not decided' };
+const seed = () => [
+  ['Vikram Sethi', 'Raipur', 'Commercial', 120, 'month', 4, 'Referral'], ['Nandini Rao', 'Bhopal', 'Renovation', 14, 'now', 4, 'Website'],
+  ['Anil Gupta', 'Nagpur', 'House', 46, 'quarter', 3, 'Google Ads'], ['Farah Siddiqui', 'Indore', 'Office interior', 22, 'month', 3, 'Referral'],
+  ['Deepak Nair', 'Pune', 'Villa', 95, 'quarter', 2, 'Facebook'], ['Sunil Patel', 'Bilaspur', 'House', 38, 'month', 2, 'Google Ads'],
+  ['Ritu Malhotra', 'Bhopal', 'House', 52, 'unsure', 1, 'Website'], ['Karan Joshi', 'Pune', 'Renovation', 9, 'now', 1, 'Referral'],
+  ['Manish Tiwari', 'Raipur', 'Office interior', 18, 'quarter', 1, 'Facebook'], ['Leena Dsouza', 'Nagpur', 'House', 41, 'unsure', 0, 'Google Ads'],
+  ['Harish Chandra', 'Indore', 'Renovation', 7, 'quarter', 0, 'Website'],
+].map(([name, city, type, lakh, time, stage, src], id) => ({ id, name, city, type, budget: lakh * 1e5, time, stage, src, owner: TEAM.find((t) => t.c.includes(city)).n, log: ['Enquiry added from ' + src] }));
+
+let leads, view, open, mine, before;
+const cur = () => leads.find((l) => l.id === open);
+const kpis = () => { const won = leads.filter((l) => l.stage === 4); return { total: leads.length, active: leads.length - won.length, rate: Math.round(won.length / leads.length * 100), money: won.reduce((s, l) => s + l.budget, 0) }; };
+
+// The same rule the real app uses when live AI is switched off
+function score(l) {
+  const parts = [['45', 'to start with']]; let n = 45;
+  if (l.budget >= 5e6) { n += 25; parts.push(['+25', 'budget over ₹50 lakh']); } else if (l.budget >= 1e6) { n += 15; parts.push(['+15', 'budget over ₹10 lakh']); }
+  if (l.time === 'now' || l.time === 'month') { n += 15; parts.push(['+15', 'wants to start soon']); }
+  if (l.stage >= 2) { n += 10; parts.push(['+10', 'site visit already booked']); }
+  return { n: Math.min(n, 95), parts };
+}
+
+const VIEWS = {
+  board: () => `<div class="head"><div><h2>Enquiries</h2><p class="sub">Each column is a step. Open a card to work on it.</p></div></div>
+    ${mine == null ? `<form class="form card" id="add">
+      <label>Client name<input name="name" value="Meera Joshi" required maxlength="40"></label>
+      <label>City<select name="city">${['Indore', 'Bhopal', 'Raipur', 'Bilaspur', 'Nagpur', 'Pune'].map((c) => `<option>${c}</option>`).join('')}</select></label>
+      <label>Project<select name="type"><option>Villa</option><option>House</option><option>Office interior</option><option>Commercial</option><option>Renovation</option></select></label>
+      <label>Budget (₹ lakh)<input name="lakh" type="number" min="1" max="5000" value="85" required></label>
+      <label>Wants to start<select name="time">${Object.entries(TIMES).map(([k, v]) => `<option value="${k}" ${k === 'month' ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <button class="act" id="addBtn">Add enquiry</button></form>` : ''}
+    <div class="board">${STAGES.map((s, i) => { const L = leads.filter((l) => l.stage === i); return `<section class="col"><h3>${s}<span>${L.length}</span></h3>${L.map((l) => `<button class="lead ${l.id === mine ? 'mine' : ''}" data-open="${l.id}"><b>${esc(l.name)}</b><span>${l.type}, ${l.city}</span><span>${rs(l.budget)}</span></button>`).join('')}</section>`; }).join('')}</div>`,
+
+  lead: () => {
+    const l = cur(), first = esc(l.name.split(' ')[0]);
+    const msg = `Hi ${first}, thanks for asking about your ${l.type.toLowerCase()} in ${l.city}. Can our engineer visit the site this Saturday at 11 am?`;
+    return `<div class="head"><div><h2>${esc(l.name)}</h2><p class="sub">${l.type} in ${l.city}, ${rs(l.budget)}</p></div><button class="act alt" data-go="board">All enquiries</button></div>
+    <ol class="rail">${STAGES.map((s, i) => `<li class="${i <= l.stage ? 'on' : ''}">${s}</li>`).join('')}</ol>
+    <div class="grid2"><div class="stack">
+      <section class="card"><h3>How good is this enquiry?</h3>${l.score ? `<div class="score fresh"><strong>${l.score.n}</strong><ul>${l.score.parts.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join('')}</ul></div>` : '<p class="sub">Not scored yet.</p><div class="row"><button class="act" data-do="score">Score this enquiry</button></div>'}</section>
+      <section class="card"><h3>${l.stage >= 2 ? 'Site visit booked' : 'Follow up'}</h3>${l.stage >= 2 ? '<p class="sub">Saturday, 11 am, with the site engineer.</p>' : `<p class="bubble">${msg}</p><div class="row"><button class="act" data-do="visit">Send and book the visit</button></div>`}</section>
+      ${l.stage >= 2 ? `<section class="card fresh"><h3>Proposal</h3>${l.stage >= 3 ? `<div class="paper"><b>${l.type} for ${esc(l.name)}</b><p>Site check, drawings, materials, construction and handover.</p><p>Final timeline after drawings are approved.</p><p class="total">${rs(l.budget)}</p></div>` : '<p class="sub">Written from the enquiry details. A manager approves it before it goes out.</p>'}
+        <div class="row">${l.stage === 2 ? '<button class="act" data-do="proposal">Write and send proposal</button>' : l.stage === 3 ? '<button class="act" data-do="won">Client said yes: mark as won</button>' : '<span class="tag good">Signed</span>'}</div></section>` : ''}
+    </div><div class="stack">
+      <section class="card"><h3>Details</h3><dl class="facts"><dt>Looked after by</dt><dd>${l.owner}</dd><dt>Why</dt><dd>Covers ${l.city}</dd><dt>Came from</dt><dd>${l.src}</dd><dt>Wants to start</dt><dd>${TIMES[l.time]}</dd></dl></section>
+      <section class="card"><h3>What has happened</h3><ul class="log">${l.log.map((t, i) => `<li class="${i ? '' : 'fresh'}"><time>${i ? 'Earlier' : 'Just now'}</time>${esc(t)}</li>`).join('')}</ul></section>
+    </div></div>`; },
+
+  dash: () => {
+    const k = kpis(), up = (f) => before && k[f] !== before[f] ? 'up' : '';
+    const bars = (rows) => { const m = Math.max(...rows.map((r) => r[1])); return `<ul class="bars">${rows.map(([a, n]) => `<li><span>${a}</span><i style="width:${n / m * 100}%"></i><b>${n}</b></li>`).join('')}</ul>`; };
+    return `<div class="head"><div><h2>Owner's dashboard</h2><p class="sub">Updates by itself as the team works.</p></div></div>
+    <dl class="stats"><div class="${up('total')}"><dt>Enquiries</dt><dd>${k.total}</dd></div><div class="${up('active')}"><dt>Still open</dt><dd>${k.active}</dd></div><div class="${up('rate')}"><dt>Won</dt><dd>${k.rate}%</dd></div><div class="${up('money')}"><dt>Work signed</dt><dd>${rs(k.money)}</dd></div></dl>
+    <div class="grid2"><section class="card"><h3>Where enquiries are</h3>${bars(STAGES.map((s, i) => [s, leads.filter((l) => l.stage === i).length]))}</section>
+    <section class="card"><h3>Where they came from</h3>${bars([...new Set(leads.map((l) => l.src))].map((s) => [s, leads.filter((l) => l.src === s).length]).sort((a, b) => b[1] - a[1]))}</section></div>
+    <section class="card tablebox" style="margin-top:16px"><h3>Sales team</h3><table><thead><tr><th>Name</th><th>Cities</th><th>Enquiries</th><th>Won</th><th>Work signed</th></tr></thead><tbody>${TEAM.map((t) => { const L = leads.filter((l) => l.owner === t.n), w = L.filter((l) => l.stage === 4); return `<tr><td><b>${t.n}</b></td><td>${t.c.join(', ')}</td><td>${L.length}</td><td>${w.length}</td><td>${rs(w.reduce((s, l) => s + l.budget, 0))}</td></tr>`; }).join('')}</tbody></table></section>`; },
+};
+
+function render() {
+  const on = view === 'dash' ? 'dash' : 'board';
+  $('.side').innerHTML = `<div class="brand">BuildFlow</div>${[['board', 'Enquiries', leads.filter((l) => l.stage < 4).length], ['dash', 'Dashboard']].map(([k, t, n]) => `<button data-go="${k}" ${on === k ? 'aria-current="page"' : ''}>${t}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}`;
+  $('#view').innerHTML = VIEWS[view]();
+  tour?.mark();
+}
+const go = (v, id) => { view = v; if (id != null) open = id; render(); };
+const reset = () => { leads = seed(); view = 'board'; open = 0; mine = null; before = kpis(); render(); };
+
+const DO = {
+  score(l) { l.score = score(l); l.log.unshift(`Scored ${l.score.n} out of 100`); },
+  visit(l) { l.stage = 2; l.log.unshift('Message sent, site visit booked for Saturday'); },
+  proposal(l) { l.stage = 3; l.log.unshift(`Proposal for ${rs(l.budget)} approved and sent`); },
+  won(l) { l.stage = 4; l.log.unshift('Client signed. Marked as won'); },
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go],[data-open],[data-do]'); if (!b) return;
+  if (b.dataset.go) { go(b.dataset.go); if (b.dataset.go === 'dash') tour.done('dash'); }
+  if (b.dataset.open) go('lead', +b.dataset.open);
+  if (b.dataset.do) { const l = cur(); DO[b.dataset.do](l); render(); if (l.id === mine) tour.done(b.dataset.do); }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), city = f.get('city');
+  const l = { id: leads.length, name: f.get('name').trim() || 'New client', city, type: f.get('type'), budget: f.get('lakh') * 1e5, time: f.get('time'), stage: 0, src: 'Website', owner: TEAM.find((t) => t.c.includes(city)).n, log: [] };
+  l.log = [`Given to ${l.owner}, who covers ${city}`, 'Enquiry added from Website'];
+  leads.push(l); mine = l.id; go('lead', l.id); tour.done('add');
+});
+
+let tour;
+const onMine = () => go('lead', mine);
+reset();
+tour = makeTour({
+  product: 'BuildFlow CRM', reset,
+  endTitle: 'One enquiry, start to finish.', endText: 'Want something like this for your business?',
+  steps: [
+    { key: 'add', after: 'It already has an owner: the salesperson for that city', title: 'A new enquiry comes in', text: 'Use these details or type your own.', btn: 'Add enquiry', sel: '#addBtn', prep: () => view !== 'board' && go('board'), met: () => mine != null },
+    { key: 'score', after: 'Scored, with the reasons shown', title: 'Is it worth a call today?', text: 'The score looks at budget and timing.', btn: 'Score it', sel: '[data-do="score"]', prep: onMine, met: () => !!leads[mine]?.score },
+    { key: 'visit', after: 'Message sent and site visit booked', title: 'Follow up straight away', text: 'The message is already written.', btn: 'Send and book', sel: '[data-do="visit"]', prep: onMine, met: () => leads[mine]?.stage >= 2 },
+    { key: 'proposal', after: 'The proposal is with the client', title: 'Send a price', text: 'The proposal is filled in from the enquiry.', btn: 'Send proposal', sel: '[data-do="proposal"]', prep: onMine, met: () => leads[mine]?.stage >= 3 },
+    { key: 'won', after: 'Signed', title: 'The client says yes', text: 'One click closes it.', btn: 'Mark as won', sel: '[data-do="won"]', prep: onMine, met: () => leads[mine]?.stage >= 4 },
+    { key: 'dash', title: 'What the owner sees', text: 'The numbers have already changed.', btn: 'Open dashboard', sel: '[data-go="dash"]' },
+  ],
+});
+</script>
+</body>
+</html>

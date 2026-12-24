@@ -117,7 +117,9 @@ const projects = [
     description:
       "I designed BuildFlow around the lead lifecycle: import, assignment, scoring, follow-up, site visit, proposal, and conversion. A React client consumes Django REST APIs backed by PostgreSQL, while a separate FastAPI service handles Gemini-powered scoring and drafting; Celery and Redis keep email work off the request path.",
     links: [
-      { label: "View GitHub", href: "https://github.com/krishAI04/contsruction-CRM-Website", primary: true }
+      { label: "Try the live demo", href: "https://buildflow-crm.nature-care-backend.workers.dev/demo", primary: true },
+      { label: "30-second tour", href: "/demo/buildflow/index.html" },
+      { label: "View GitHub", href: "https://github.com/krishAI04/contsruction-CRM-Website" }
     ]
   },
   {
@@ -131,7 +133,9 @@ const projects = [
     description:
       "Assetra is a firm-scoped estate and asset-management workflow. I structured it around a Django core domain for clients, beneficiaries, assets, documents, approvals, and audit logs, then exposed the same system through server-rendered operations screens and documented REST APIs. I also used Kotlin in the project work.",
     links: [
-      { label: "View GitHub", href: "https://github.com/krishAI04/assetra", primary: true }
+      { label: "Try the live demo", href: "https://assetra-beta-two.vercel.app/demo/", primary: true },
+      { label: "30-second tour", href: "/demo/assetra/index.html" },
+      { label: "View GitHub", href: "https://github.com/krishAI04/assetra" }
     ]
   },
   {
@@ -222,6 +226,10 @@ const timeline = [
 
 const roles = ["CRMs that track every lead.", "dashboards owners understand.", "tools that replace spreadsheets.", "AI features that save manual effort.", "apps clients can actually use."];
 
+// Tall blocks appear as soon as they scroll into view. Waiting for a share of the block (like 18%)
+// keeps it hidden for good on phones, where a long section never fits that much on screen.
+const IN_VIEW = { once: true, amount: "some", margin: "0px 0px -80px 0px" };
+
 const sectionVariants = {
   hidden: { opacity: 0, y: 36 },
   visible: { opacity: 1, y: 0 }
@@ -310,7 +318,7 @@ function Section({ id, eyebrow, title, children, className = "" }) {
       variants={sectionVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={IN_VIEW}
       transition={{ duration: 0.65, ease: [0.2, 1, 0.3, 1] }}
     >
       {(eyebrow || title) && (
@@ -758,14 +766,14 @@ function Projects() {
     <Section id="projects" eyebrow="Selected work" title="Projects ranked by technical signal.">
       <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <p className="max-w-2xl text-on-surface-variant">
-          Each project explains the problem, architecture, and engineering decision behind it. Deployment links are intentionally removed; source is linked where it is public.
+          Each project explains the problem, architecture, and engineering decision behind it. You can use BuildFlow and Assetra right now with sample data, no login needed. Short on time? Watch the 30-second tour.
         </p>
         <a className="label-caps inline-flex items-center gap-2 text-primary-strong hover:underline" href="https://github.com/krishAI04" target="_blank" rel="noreferrer">
           See all on GitHub
           <ArrowUpRight size={16} />
         </a>
       </div>
-      <motion.div className="grid gap-6 md:grid-cols-2" variants={staggerParent} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
+      <motion.div className="grid gap-6 md:grid-cols-2" variants={staggerParent} initial="hidden" whileInView="visible" viewport={IN_VIEW}>
         {projects.map((project, index) => (
           <motion.article
             key={project.title}

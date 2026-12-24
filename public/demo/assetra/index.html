@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assetra demo | Krish Yadav</title>
+<meta name="description" content="Try estate management software for law firms in your browser. No login. Check a document, split an asset between heirs and get it approved.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Calistoga&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e3a8a'/%3E%3Cpath d='M9 7h10l5 5v13H9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root { --font: Inter, system-ui, sans-serif; --ink: #0f172a; --page: #eef3fa; --app: #f8fafc; --band: #101b38; --band-soft: #ccd6ec; --brand: #1e3a8a; --cta: #f2a33a; --on-cta: #1e1302; --focus: #d97706; --ring: rgb(217 119 6 / .55);
+  --side: #101827; --side-ink: #e6ebf5; --side-hover: #1d2941; --line: #dbe5f0; --line-strong: #b4c3d8; --badge: #e6edfb; --muted: #56647a; --muted-strong: #3b485c;
+  --good: #166534; --good-bg: #dcfce7; --bad: #b91c1c; --bad-bg: #fee2e2; --wait: #8a4306; --wait-bg: #fef3c7;
+  --h1: 400 clamp(38px, 5.4vw, 66px)/1.06 Calistoga, Georgia, serif; --h2: 400 28px/1.2 Calistoga, Georgia, serif; --h2big: 400 clamp(28px, 3.4vw, 42px)/1.15 Calistoga, Georgia, serif; }
+.brand { font: 400 23px Calistoga, Georgia, serif; }
+.who { margin-top: auto; padding: 12px 10px 0; font-size: 14px; display: grid; gap: 6px; }
+.who select { min-height: 44px; border-radius: 8px; border: 1px solid #45526e; background: #1d2941; color: #fff; padding: 0 8px; width: 100%; }
+.deed { background: #fffdf6; border: 1px solid #e3dcc6; border-radius: 4px; padding: 24px; font: 16px/1.7 Georgia, serif; }
+.deed h3 { text-align: center; font: 700 18px Georgia, serif; margin-bottom: 12px; } .deed p + p { margin-top: 10px; }
+.deed mark { background: none; color: inherit; transition: background .6s; } .deed.read mark { background: #ffe39a; } .deed.read mark.bad { background: #ffc9c9; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 10px 0 16px; } .facts dt { color: var(--muted); } .facts dd { font-weight: 600; }
+.warn { background: var(--bad-bg); color: #7f1515; border-radius: 8px; padding: 12px 14px; margin-top: 8px; }
+.heir { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.heir:first-of-type { border-top: 0; } .heir small { color: var(--muted); font-size: 14px; }
+.step { display: flex; align-items: center; gap: 6px; } .step button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line-strong); background: #fff; font-size: 20px; font-weight: 700; } .step output { width: 56px; text-align: center; font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
+.split { display: flex; height: 30px; border-radius: 6px; overflow: hidden; background: #e2e8f0; margin: 12px 0; } .split i { transition: flex-basis .4s; flex: 0 0 auto; } .split i:nth-child(1) { background: #274792; } .split i:nth-child(2) { background: #2a9d78; } .split i:nth-child(3) { background: #f2a33a; } .split.over { outline: 3px solid var(--bad); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+@media (max-width: 860px) { .side { flex-wrap: wrap; } .who { flex: 1 0 100%; margin: 0; padding: 4px 0 0; grid-template-columns: auto 1fr; align-items: center; gap: 12px; } .who span { padding-left: 12px; } .deed { padding: 16px; } }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top"><a href="../../">Krish Yadav</a><a data-chat target="_blank" rel="noopener">Message on WhatsApp</a></div>
+  <h1>Settle an estate without losing a single paper.</h1>
+  <p class="lede">Assetra is software I built for law firms that divide family property. Try it here: no login, sample data, about 30 seconds.</p>
+  <div class="starts"><button class="cta" data-tour>Play the 30-second tour</button><a class="ghost" href="#app">Or click around yourself</a></div>
+</div></header>
+
+<main>
+<section class="window wrap" id="app" aria-label="Assetra demo"><nav class="side" aria-label="Demo app"></nav><div class="main" id="view"></div></section>
+
+<section class="why wrap">
+  <h2>What this fixes for a firm</h2>
+  <ul>
+    <li><h3>Papers get checked sooner</h3><p>The key facts and anything odd in a document are pulled out for the lawyer to confirm.</p></li>
+    <li><h3>Wrong shares can't go through</h3><p>If the heirs' shares add up to more than 100%, the software stops it.</p></li>
+    <li><h3>Every decision has a name on it</h3><p>Only an admin or senior lawyer can approve, and the record shows who did what and when.</p></li>
+  </ul>
+</section>
+<section class="end wrap">
+  <h2>Any work that needs checking and approval fits this.</h2>
+  <p>Loan files, school admissions, purchase orders, insurance claims. Tell me what your team checks by hand today and I'll tell you what I'd build.</p>
+  <a class="cta" data-chat target="_blank" rel="noopener">Message me on WhatsApp</a><a class="plain" href="mailto:krish39yadav@gmail.com?subject=Software%20for%20my%20business">or send an email</a>
+  <p class="note">This is a short version of the real app. The family, document and values are made up, the document check is a prepared sample, and nothing is saved or sent. The full app adds staff logins, a database, file uploads, tasks and comments.</p>
+</section>
+</main>
+
+<script src="../kit.js"></script>
+<script>
+const PEOPLE = { nisha: { n: 'Nisha Rao', r: 'Lawyer' }, kulkarni: { n: 'Vasant Kulkarni', r: 'Senior lawyer', can: true } };
+const HEIRS = [['Sunita Mehta', 'Wife'], ['Arjun Mehta', 'Son'], ['Kavya Mehta', 'Daughter']];
+const ASSETS = [['Flat 302, Arera Colony, Bhopal', 'Property', 92e5], ['Fixed deposit', 'Bank', 185e4], ['Shares', 'Stock', 74e4], ['Family car', 'Vehicle', 62e4]];
+const FLAT = ASSETS[0][2];
+let s, tour;
+const total = () => s.share.reduce((a, b) => a + b, 0);
+const waiting = () => s.reqs.filter((r) => r.st === 'Pending').length;
+const log = (t) => s.log.unshift([PEOPLE[s.me].n, t, true]);
+
+const VIEWS = {
+  estates: () => `<div class="head"><div><h2>Estates</h2><p class="sub">Every family file the firm is working on.</p></div></div>
+    <div class="card tablebox" style="padding:4px"><table><thead><tr><th>Client</th><th>Heirs</th><th>Value</th><th>Status</th></tr></thead><tbody>
+    <tr><td><button class="link" data-do="open">Raghavendra Mehta</button></td><td>3</td><td>${rs(ASSETS.reduce((a, x) => a + x[2], 0))}</td><td><span class="tag ${s.done ? 'good' : 'wait'}">${s.done ? 'Flat settled' : 'In progress'}</span></td></tr>
+    <tr><td>Lata Deshmukh</td><td>2</td><td>${rs(485e4)}</td><td><span class="tag wait">In progress</span></td></tr>
+    <tr><td>Iqbal Ansari</td><td>4</td><td>${rs(131e5)}</td><td><span class="tag">Papers awaited</span></td></tr>
+    <tr><td>George Thomas</td><td>2</td><td>${rs(67e5)}</td><td><span class="tag good">Closed</span></td></tr></tbody></table></div>`,
+
+  estate: () => `<div class="head"><div><h2>Raghavendra Mehta</h2><p class="sub">4 assets, 3 heirs, ${rs(ASSETS.reduce((a, x) => a + x[2], 0))}</p></div></div>
+    <div class="grid2"><section class="card tablebox"><h3>What he owned</h3><table style="margin-top:6px"><tbody>${ASSETS.map(([a, c, v]) => `<tr><td><b>${a}</b><br><span class="sub">${c}</span></td><td style="text-align:right">${rs(v)}</td></tr>`).join('')}</tbody></table>
+      <div class="row"><button class="act alt" data-go="doc">Open the flat's sale deed</button></div></section>${split()}</div>`,
+
+  doc: () => `<div class="head"><div><h2>Sale deed</h2><p class="sub">Flat 302, Arera Colony</p></div><button class="act alt" data-go="estate">Back to the estate</button></div>
+    <div class="grid2"><article class="deed ${s.read ? 'read' : ''}"><h3>SALE DEED (SAMPLE)</h3><p>This deed is made on <mark>14 March 2011</mark> at Bhopal, in favour of <mark>Raghavendra Mehta</mark>, for the property known as <mark>Flat 302, Arera Colony</mark>, measuring <mark>1,450 sq ft</mark>.</p><p>The purchaser, <mark class="bad">Raghvendra Mehta</mark>, has paid the full amount, and possession has been given.</p><p>The property is free from any loan or court dispute as of the date above.</p></article>
+    <section class="card"><h3>Document check</h3>${s.read ? `<div class="fresh"><dl class="facts"><dt>Owner</dt><dd>Raghavendra Mehta</dd><dt>Date</dt><dd>14 March 2011</dd><dt>Property</dt><dd>Flat 302, 1,450 sq ft</dd><dt>Loan or dispute</dt><dd>None stated</dd></dl><h3>Look at these</h3><p class="warn">The owner's name is spelled two ways: Raghavendra and Raghvendra.</p><p class="warn">"No loan" was true in 2011. Ask for a recent certificate.</p></div>` : '<p class="sub">Pulls out the names, dates and anything that looks wrong. A lawyer still decides.</p><div class="row"><button class="act" data-do="read">Check this document</button></div>'}</section></div>`,
+
+  approvals: () => `<div class="head"><div><h2>Approvals</h2><p class="sub">${PEOPLE[s.me].can ? 'You can approve these.' : 'Only an admin or senior lawyer can approve.'}</p></div>${waiting() && PEOPLE[s.me].can ? '<button class="act" data-do="approve">Approve all three shares</button>' : ''}</div>
+    ${s.reqs.length ? `<div class="card tablebox" style="padding:4px"><table><thead><tr><th>Heir</th><th>Share</th><th>Worth</th><th>Status</th></tr></thead><tbody>${s.reqs.map((r) => `<tr><td><b>${r.n}</b></td><td>${r.p}%</td><td>${rs(FLAT * r.p / 100)}</td><td><span class="tag ${r.st === 'Pending' ? 'wait' : 'good'}">${r.st}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><p>Nothing to approve yet.</p><div class="row"><button class="act alt" data-go="estate">Open the Mehta estate</button></div></div>'}`,
+
+  audit: () => `<div class="head"><div><h2>Record</h2><p class="sub">Who did what. It's written automatically.</p></div></div>
+    <div class="card"><ul class="log">${s.log.map(([n, t, now]) => `<li class="${now ? 'fresh' : ''}"><time>${now ? 'Just now' : 'Yesterday'}</time><span><b>${n}</b> ${t}</span></li>`).join('')}</ul></div>`,
+};
+
+function split() {
+  const t = total(), sent = s.reqs.length;
+  return `<section class="card"><h3>Who gets the flat?</h3><div class="split ${t > 100 ? 'over' : ''}" aria-hidden="true">${s.share.map((p) => `<i style="flex-basis:${p / Math.max(t, 100) * 100}%"></i>`).join('')}</div>
+    ${HEIRS.map(([n, r], i) => `<div class="heir"><div><b>${n}</b> <small>${r}</small><br><small>${rs(FLAT * s.share[i] / 100)}</small></div><div class="step">${sent ? '' : `<button data-less="${i}" aria-label="Less for ${n}">−</button>`}<output>${s.share[i]}%</output>${sent ? '' : `<button data-more="${i}" aria-label="More for ${n}">+</button>`}</div></div>`).join('')}
+    ${sent ? `<div class="row"><span class="tag ${s.done ? 'good' : 'wait'}">${s.done ? 'Approved' : 'Waiting for approval'}</span></div>`
+      : `${t > 100 ? `<p class="warn" role="alert">These shares add up to ${t}%. They can't be more than 100%.</p>` : `<p class="sub">${t === 100 ? 'Adds up to 100%.' : `${100 - t}% not given to anyone yet.`}</p>`}
+        <div class="row">${t > 100 ? '<button class="act alt" data-do="fix">Correct to 50, 25 and 25</button>' : ''}<button class="act" data-do="send" ${t !== 100 ? 'disabled' : ''}>Send for approval</button></div>`}</section>`;
+}
+
+function render() {
+  const on = { estate: 'estates', doc: 'estates' }[s.view] || s.view;
+  $('.side').innerHTML = `<div class="brand">Assetra</div>${[['estates', 'Estates'], ['approvals', 'Approvals', waiting()], ['audit', 'Record']].map(([k, t, n]) => `<button data-go="${k}" ${on === k ? 'aria-current="page"' : ''}>${t}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}
+    <label class="who"><span>Signed in as</span><select id="me" aria-label="Signed in as">${Object.entries(PEOPLE).map(([k, p]) => `<option value="${k}" ${k === s.me ? 'selected' : ''}>${p.n.split(' ')[0]}, ${p.can ? 'senior' : 'lawyer'}</option>`).join('')}</select></label>`;
+  $('#view').innerHTML = VIEWS[s.view]();
+  tour?.mark();
+}
+const go = (v) => { s.view = v; render(); };
+const reset = () => { s = { view: 'estates', me: 'nisha', share: [50, 30, 30], read: false, reqs: [], done: false, log: [['Nisha Rao', 'uploaded the sale deed'], ['Nisha Rao', 'added 3 heirs'], ['Nisha Rao', 'opened the Mehta estate']] }; render(); };
+
+const DO = {
+  open() { s.view = 'estate'; },
+  read() { s.read = true; log('checked the sale deed'); },
+  fix() { s.share = [50, 25, 25]; },
+  send() { s.reqs = HEIRS.map(([n], i) => ({ n, p: s.share[i], st: 'Pending' })).filter((r) => r.p > 0); log('sent the flat\'s shares for approval'); },
+  approve() { s.reqs.forEach((r) => { r.st = 'Approved'; }); s.done = true; log(`approved the flat's shares: ${s.reqs.map((r) => `${r.n.split(' ')[0]} ${r.p}%`).join(', ')}`); },
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go],[data-do],[data-less],[data-more]'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) { go(d.go); if (d.go === 'audit') tour.done('audit'); }
+  if (d.do) { DO[d.do](); render(); tour.done(d.do); }
+  const i = d.less ?? d.more;
+  if (i != null) {
+    s.share[i] = Math.max(0, Math.min(100, s.share[i] + (d.more != null ? 5 : -5))); render();
+    $(`[data-${d.more != null ? 'more' : 'less'}="${i}"]`)?.focus({ preventScroll: true });
+    if (total() === 100) tour.done('fix');
+  }
+});
+document.addEventListener('change', (e) => { if (e.target.id === 'me') { s.me = e.target.value; render(); $('#me').focus({ preventScroll: true }); } });
+
+reset();
+tour = makeTour({
+  product: 'Assetra', reset,
+  endTitle: 'Checked, divided, approved and recorded.', endText: 'Want something like this for your business?',
+  steps: [
+    { key: 'open', after: 'The assets, the heirs and the papers together', title: 'Open a family\'s file', text: 'Everything about one estate is in one place.', btn: 'Open the file', sel: '[data-do="open"]', prep: () => go('estates') },
+    { key: 'read', after: 'Two problems found in the deed', title: 'Check the sale deed', text: 'Find names, dates and mistakes in the document.', btn: 'Check it', sel: '[data-do="read"]', prep: () => go('doc'), met: () => s.read },
+    { key: 'fix', after: 'The shares now add up to 100%', beat: 2600, title: 'These shares are wrong', text: 'They add up to more than 100%, so they can\'t be sent.', btn: 'Correct them', sel: '[data-do="fix"]', prep: () => { s.share = [50, 30, 30]; go('estate'); }, met: () => total() === 100 || s.reqs.length > 0 },
+    { key: 'send', after: 'Sent. It now waits for a senior lawyer', title: 'Send it for approval', text: 'A junior lawyer can prepare it but not approve it.', btn: 'Send for approval', sel: '[data-do="send"]', prep: () => { if (total() !== 100) s.share = [50, 25, 25]; go('estate'); }, met: () => s.reqs.length > 0 },
+    { key: 'approve', after: 'Approved', beat: 1800, title: 'A senior lawyer decides', text: 'We\'ll sign in as the senior lawyer to approve.', btn: 'Approve', sel: '[data-do="approve"]', prep: () => { s.me = 'kulkarni'; go('approvals'); }, met: () => s.done },
+    { key: 'audit', title: 'Who approved this?', text: 'The record answers that in one click.', btn: 'Open the record', sel: '[data-go="audit"]' },
+  ],
+});
+</script>
+</body>
+</html>
