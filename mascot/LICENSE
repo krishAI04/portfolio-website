@@ -1,0 +1,9 @@
+Copyright (c) 2026 KrishAI04. All rights reserved.
+
+This notice covers everything in this folder: the panda character, its images,
+3D model, animations and code. It is not covered by the GPL licence of the rest
+of this repository. Please don't copy, change or reuse the panda without
+written permission.
+
+Three.js, included in dist/panda-3d.js, is copyright of the Three.js authors
+and is used under the MIT licence.

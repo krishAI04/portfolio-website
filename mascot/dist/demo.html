@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda mascot demo</title>
+<script type="module" src="panda-mascot.js"></script>
+<style>body{margin:0;background:#cfe3e0;color:#17282d;font:18px/1.5 system-ui;display:grid;justify-items:center;gap:16px;padding:24px}panda-mascot{width:min(100%,460px)}div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}button{font:600 16px system-ui;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#1c5f63;color:#fff;cursor:pointer}</style></head>
+<body><panda-mascot id="panda" greet></panda-mascot>
+<div><button onclick="panda.mode='idle'">Idle</button><button onclick="panda.mode='typing'">Typing</button><button onclick="panda.wave()">Wave</button><button onclick="panda.celebrate()">Celebrate</button><button onclick="panda.pause()">Pause</button><button onclick="panda.resume()">Resume</button></div>
+</body></html>
