@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panda: animations</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#cfe3e0;color:#17282d;font-family:system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+canvas{flex:1;min-height:0;width:100%;display:block;}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}button{font:600 15px system-ui;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#1c5f63;color:#fff;cursor:pointer}
+button[aria-pressed=false],.alt{background:#f4f8f6;color:#17282d}#result{margin:8px auto;padding:12px 16px;background:#f4f8f6;border-radius:10px;font:600 16px/1.5 system-ui;white-space:pre-line}#speed{margin:0;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}button:focus-visible{outline:3px solid #17282d;outline-offset:2px}</style></head>
+<body><canvas role="img" aria-label="3D panda in a yellow hoodie and round glasses, sitting and holding a laptop in one paw. Breathing, blinking and twitching its ears."></canvas>
+<p id="speed">Paused</p><pre id="result" hidden></pre><nav><button data-mode="idle" aria-pressed="true">Idle</button><button data-mode="typing" aria-pressed="false">Typing</button><button id="wave" class="alt">Wave</button><button id="happy" class="alt">Happy</button><button id="test" class="alt">Speed test</button><button id="play" class="alt">Play</button></nav>
+<script type="module">/*BUNDLE*/</script></body></html>

@@ -1,0 +1,14 @@
+node_modules/
+preview/
+mockups/
+style-guide.html
+*.md
+!README.md
+.claude/
+CLAUDE.md
+.superpowers/
+*.log
+.env*
+
+# the finished panda is meant to be shared, even though the site ignores its own dist
+!dist/
