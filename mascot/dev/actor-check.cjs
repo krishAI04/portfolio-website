@@ -7,6 +7,8 @@ const { buildPanda, PandaActor, THREE } = require(out); fs.unlinkSync(out);
 // Just enough of a page for the sign and phone pictures.
 const ctx = new Proxy({}, { get: (_, k) => (k === 'measureText' ? t => ({ width: t.length * 20 }) : () => {}), set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => ctx, width: 0, height: 0 }) };
+const belly = [[0.12, 1], [0.42, 1.34], [0.9, 1.4], [1.5, 1.28], [2.05, 1.06], [2.5, 0.8]]; // the hoodie's shape: height, radius
+const radius = y => { const i = belly.findIndex(q => q[0] >= y); if (i < 1) return 0; const [a, b] = [belly[i - 1], belly[i]]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); };
 const scenes = {
   'gestures (laptop)': a => a.standUp().present('left').present('right').count(3).thumbsUp().nod(3).shakeHead().leanIn('left').leanIn('right').leanIn(),
   'gestures (free)': a => a.putLaptopAway().standUp().present('right').present('left').count(2).thumbsUp().swapLaptop(),
@@ -26,7 +28,7 @@ const scenes = {
 let fail = 0;
 for (const [name, play] of Object.entries(scenes)) {
   let seed = 7; const actor = new PandaActor(buildPanda({ full: true }), { random: () => (seed = seed * 16807 % 2147483647) / 2147483647 });
-  play(actor); const P = actor.panda.parts, r = { slide: 0, jump: 0, where: '', gap: 0, gapAt: 0, head: 9, headAt: '', under: 9, bad: 0 }, prev = {};
+  play(actor); const P = actor.panda.parts, r = { slide: 0, jump: 0, where: '', gap: 0, gapAt: 0, belly: 9, bellyAt: '', head: 9, headAt: '', under: 9, bad: 0 }, prev = {};
   const at = (o, v = new THREE.Vector3()) => o.getWorldPosition(v);
   let i = 0;
   for (; actor.busy && i < 6000; i++) {
@@ -42,12 +44,14 @@ for (const [name, play] of Object.entries(scenes)) {
     }
     prev.vis = P.laptop.visible;
     for (const k of ['R', 'L']) {
+      const q = P['paw' + k].position, out = radius(q.y) ? Math.hypot(q.x, q.z / 0.92) - radius(q.y) : 9;
+      if (out < r.belly) { r.belly = out; r.bellyAt = `${k} ${actor.time.toFixed(2)}s`; }
       const v = P.skull.worldToLocal(at(P['paw' + k]).clone()), d = Math.hypot(v.x / 2.42, v.y / 2.22, v.z / 2.15);
       if (d < r.head) { r.head = d; r.headAt = `${k} ${actor.time.toFixed(2)}s`; }
       if (actor.carry === k && !actor.move && actor.sit <= 0) { const g = actor.holdPoint.clone(); if (k === 'R') g.x *= -1; const e = P.laptop.localToWorld(g).distanceTo(at(P['paw' + k])); if (e > r.gap) { r.gap = e; r.gapAt = actor.time; } }
     }
   }
-  const ok = !r.bad && r.slide < 0.002 && r.gap < 0.03 && r.head > 1 && r.jump < 0.3 && r.under > 0.3 && i < 6000; if (!ok) fail++;
-  console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(22), `${(i / 60).toFixed(1)}s  foot slide ${r.slide.toFixed(4)}  biggest move ${r.jump.toFixed(3)} (${r.where})  laptop gap ${r.gap.toFixed(3)} @${r.gapAt.toFixed(2)}  head ${r.head.toFixed(2)} (${r.headAt})  lowest foot ${r.under.toFixed(2)} bad ${r.bad}`);
+  const ok = !r.bad && r.slide < 0.002 && r.gap < 0.03 && r.head > 1 && r.belly > 0.2 && r.jump < 0.3 && r.under > 0.3 && i < 6000; if (!ok) fail++;
+  console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(22), `${(i / 60).toFixed(1)}s  foot slide ${r.slide.toFixed(4)}  biggest move ${r.jump.toFixed(3)} (${r.where})  laptop gap ${r.gap.toFixed(3)} @${r.gapAt.toFixed(2)}  head ${r.head.toFixed(2)} (${r.headAt})  belly ${r.belly.toFixed(2)} (${r.bellyAt})  lowest foot ${r.under.toFixed(2)} bad ${r.bad}`);
 }
 process.exit(fail ? 1 : 0);

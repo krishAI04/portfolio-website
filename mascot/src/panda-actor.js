@@ -28,8 +28,10 @@ const arc = (t, a, b, h) => { const u = (t - a) / (b - a); return u > 0 && u < 1
 /* Standing */
 const UP = 0.95, LIFT = 0.9;                                          // seconds to get up; how much higher the body is
 const HIP = V(0.52, 0.55, 0.05), SOLE = 0.36;                         // hip in the body; foot centre above the ground
-const SIT_PAW = V(0.92, 1.12, 1.36), STAND_PAW = V(1.74, 0.86, 0.5);  // where an empty paw rests
-const SIT_HINT = V(1, -0.25, -0.3), STAND_HINT = V(1, 0.1, -0.7);
+const SIT_PAW = V(0.92, 1.12, 1.36), STAND_PAW = V(1.56, 0.36, 0.34);  // where an empty paw rests
+const SIT_HINT = V(1, -0.25, -0.3), STAND_HINT = V(0.75, 0, -0.8);
+
+const BELLY = [[0.12, 1], [0.42, 1.34], [0.9, 1.4], [1.5, 1.28], [2.05, 1.06], [2.5, 0.8]], ROOM = 0.28; // the hoodie's width at each height; space for a paw
 
 /* Walking: feet stay planted on the ground and step only when the body has moved on */
 const SPEED = 2, PUSH = 5, TURN = 1.05, STEP = 0.32, STEP_UP = 0.24;  // units a second; acceleration; radians; seconds; height
@@ -320,15 +322,15 @@ export class PandaActor extends PandaAnimator {
     this.mouthOpen = Math.max(this.mouthOpen, track([[0.3, 0], [0.42, 1], [0.95, 1], [1.2, 0]], j < JUMP ? j : 0));
 
     /* Empty paws: on the lap when sitting, beside the body when standing, swinging against the legs when walking. */
-    const fly = track([[0, 0], [0.22, -0.5], [0.62, 1], [0.82, 0.85], [1.05, -0.15], [1.35, 0]], j < JUMP ? j : 0);
+    const fly = track([[0, 0], [0.2, -0.35], [0.7, 1], [0.76, 0.97], [1.12, -0.08], [1.36, 0]], j < JUMP ? j : 0);
     for (const k of SIDES) {
       const m = sign(k), h = hands[k], f = P['fingers' + k].rotation, ahead = (k === 'R' ? -1 : 1) * this.swing.x;
       h.p.copy(flip(SIT_PAW.clone().lerp(STAND_PAW, this.stand), k));
       h.hint.copy(flip(SIT_HINT.clone().lerp(STAND_HINT, this.stand), k));
-      h.p.z += 0.95 * ahead * this.stand; h.p.y += 0.22 * Math.max(0, ahead);
+      h.p.z += 0.85 * ahead * this.stand; h.p.y += (0.3 * Math.max(0, ahead) + 0.1 * Math.max(0, -ahead)) * this.stand; // an arc from the shoulder
       h.p.x += m * (0.12 * Math.sin(Math.PI * this.stand) + 0.42 * Math.max(0, fly));
-      h.p.y += 1.15 * Math.max(0, fly); h.p.z += 0.7 * fly;
-      f.set(mix(1.5, 2.75, this.stand) - 1.5 * Math.max(0, fly), m * -mix(0.35, 0.15, this.stand), m * -0.3 * Math.max(0, fly));
+      h.p.y += mix(1.15, 1.75, this.stand) * Math.max(0, fly); h.p.z += 0.7 * fly;
+      f.set(mix(1.5, 2.98, this.stand) - 2.3 * Math.max(0, fly), m * -mix(0.35, 0.15, this.stand), m * -0.3 * Math.max(0, fly));
     }
     this.laptop(dt, hands, 0.3 * drag - 0.5 * this.bob);
     this.holding(dt, hands);
@@ -531,6 +533,11 @@ export class PandaActor extends PandaAnimator {
       const foot = sit.foot.clone().applyMatrix4(P.body.matrix).lerp(spot, w);
       foot.y += 0.2 * Math.sin(Math.PI * w);
       setFoot(k, { hip: sit.hip.clone().lerp(flip(HIP, k), w), foot: foot.applyMatrix4(inverse), turn: sit.turn.clone().slerp(turnBack.clone().multiply(turn), w) });
+    }
+    // Paws go around the body, never through it.
+    for (const k of SIDES) {
+      const p = hands[k].p, out = Math.hypot(p.x, p.z / 0.92), room = track(BELLY, p.y) + ROOM;
+      if (p.y < 2.3 && out < room) { const push = mix(1, room / Math.max(out, 0.2), clamp((2.3 - p.y) / 0.3, 0, 1)); p.x *= push; p.z *= push; }
     }
     super.finish(hands);
     if (this.prop) this.prop.mesh.position.copy(P['paw' + this.prop.k].position).add(V(0, 0, 0.3)); // between the palm and the fingers
