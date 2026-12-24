@@ -42,7 +42,7 @@ const hopAt = t => arc(t, 0.15, 0.52, 0.58) + arc(t, 0.62, 0.88, 0.17);
 const SQUASH = [[0, 0], [0.13, -1], [0.21, 0.75], [0.33, 0], [0.45, 0.5], [0.52, 0.3], [0.58, -0.9], [0.66, 0.3], [0.75, 0], [0.88, 0.1], [0.94, -0.35], [1.07, 0.1], [HOP, 0]];
 
 /** Eases to a target from any state without a jerk; damping below 1 overshoots a little. */
-class Spring {
+export class Spring {
   constructor(stiffness, damping) { this.k = stiffness; this.c = 2 * damping * Math.sqrt(stiffness); this.x = this.v = 0; }
   step(target, dt) {
     const n = Math.ceil(dt * 120), h = dt / (n || 1);
@@ -57,6 +57,8 @@ export class PandaAnimator {
     this.panda = panda;
     this.random = random;
     this.time = 0;
+    this.free = 'R';                                                  // the paw that waves and cheers
+    this.held = { R: 0, L: 1 };                                       // how much each paw is holding the laptop
     this.mode = 'idle';
     this.base = {};
     for (const [name, o] of Object.entries(panda.parts))
@@ -130,18 +132,24 @@ export class PandaAnimator {
     const glad = this.time < this.happyUntil;
     this.joy = Math.max(0, this.springs.joy.step(glad ? 1 : 0, dt));  // face and ears
     this.cheer = Math.max(0, this.springs.cheer.step(glad && !this.waving ? 1 : 0, dt)); // raised paw; a running wave goes first
-    this.mouthOpen = 0;
+    this.mouthOpen = this.height = 0;
     this.reset();
-    const { rest, setHand } = this.panda;
+    const { rest } = this.panda;
     const hands = { R: { p: rest.R.hand.clone(), hint: rest.R.hint.clone() }, L: { p: rest.L.hand.clone(), hint: rest.L.hint.clone() } };
+    this.prepare(dt, hands);
     if (this.sit > 0) this.typing(this.time, dt, hands);
     if (this.waving) this.hello(this.time - this.waveAt, hands);
     if (this.joy > 0.001 || this.time - this.jumpAt < HOP + 0.2) this.delight(this.time - this.jumpAt, hands);
     this.follow(dt);
     this.smile(Math.max(this.mouthOpen, 1.1 * this.joy));
     this.idle(this.time, hands);
-    for (const k of ['R', 'L']) setHand(k, hands[k].p, hands[k].hint);
+    this.finish(hands);
   }
+
+  /** For PandaActor: runs before the other movements are added. */
+  prepare() {}
+
+  finish(hands) { for (const k of ['R', 'L']) this.panda.setHand(k, hands[k].p, hands[k].hint); }
 
   typing(t, dt, hands) {
     const { parts: P } = this.panda, s = this.sit;
@@ -236,7 +244,7 @@ export class PandaAnimator {
   }
 
   hello(w, hands) {
-    const { parts: P } = this.panda, h = hands.R;
+    const { parts: P } = this.panda, h = hands[this.free], m = this.free === 'R' ? 1 : -1; // m mirrors it for the other paw
     const wind = track([[0, 0], [0.2, 1], [0.42, 0]], w);             // small dip before the lift
     const up = track([[0.2, 0], [0.62, 1.06], [0.78, 1], [2.2, 1], [2.78, 0]], w);
     const fade = track([[0.55, 0], [0.8, 1], [1.7, 0.85], [2.25, 0]], w);
@@ -246,21 +254,21 @@ export class PandaAnimator {
     h.p.y -= 0.12 * wind;
     h.p.z -= 0.1 * wind;
     const goal = WAVE_AT.clone();
-    goal.x += 0.3 * rock;
+    goal.x = m * (goal.x + 0.3 * rock);
     goal.y -= 0.1 * rock * rock;                                      // an arc around the elbow, not a straight line
     h.p.lerp(goal, up);
-    h.p.x -= 0.35 * Math.sin(Math.PI * Math.min(up, 1));              // swings out past the knee and hood
-    h.hint.lerp(V(-0.55, -1, -0.1), Math.min(up, 1));
-    const f = P.fingersR.rotation;
+    h.p.x -= m * 0.35 * Math.sin(Math.PI * Math.min(up, 1));              // swings out past the knee and hood
+    h.hint.lerp(V(-0.55 * m, -1, -0.1), Math.min(up, 1));
+    const f = P['fingers' + this.free].rotation;
     f.x = mix(f.x, -0.08, up);
-    f.y = mix(f.y, 0.12, up);
-    f.z = mix(f.z, 0.12 - 0.42 * trail, up);
+    f.y = mix(f.y, 0.12 * m, up);
+    f.z = mix(f.z, m * (0.12 - 0.42 * trail), up);
 
-    P.body.rotation.z += 0.012 * wind - 0.035 * up;                   // leans away to balance the arm
+    P.body.rotation.z += m * (0.012 * wind - 0.035 * up);                   // leans away to balance the arm
     P.body.scale.y *= 1 - 0.018 * wind + 0.008 * up;
     P.head.rotation.x += 0.05 * wind - 0.03 * up;
-    P.head.rotation.z += -0.11 * up + 0.018 * trail;
-    P.head.rotation.y += -0.05 * up;
+    P.head.rotation.z += m * (-0.11 * up + 0.018 * trail);
+    P.head.rotation.y += -0.05 * up * m;
     for (const [k, s] of [['R', -1], ['L', 1]]) P['ear' + k].rotation.z += -s * (0.1 * up - 0.12 * wind) + 0.03 * trail;
     P.stringR.rotation.z += 0.05 * trail;
     P.stringL.rotation.z += 0.07 * trail;
@@ -277,9 +285,10 @@ export class PandaAnimator {
 
   delight(j, hands) {
     const { parts: P } = this.panda, joy = this.joy, up = this.cheer;
-    const y = this.height = hopAt(j), q = track(SQUASH, j);
+    const y = hopAt(j), q = track(SQUASH, j);
     const drag = hopAt(j - 0.05) - y;                                 // loose things arrive a little late
     const bounce = track(SQUASH, j - 0.06);
+    this.height += y;
     P.body.position.y += y;
     P.body.scale.y *= 1 + 0.1 * q;                                    // squash and stretch, keeping the same volume
     P.body.scale.x *= 1 / Math.sqrt(1 + 0.1 * q);
@@ -295,17 +304,19 @@ export class PandaAnimator {
     }
 
     // One paw goes up; the other keeps hold of the laptop.
-    const h = hands.R, goal = CHEER_AT.clone();
+    const h = hands[this.free], m = this.free === 'R' ? 1 : -1, goal = CHEER_AT.clone();
+    goal.x *= m;
     goal.y += 0.12 * bounce + 0.5 * drag;
     h.p.lerp(goal, up);
-    h.p.x -= 0.3 * Math.sin(Math.PI * up);
-    h.hint.lerp(V(-0.8, -1, -0.2), up);
-    const f = P.fingersR.rotation;
-    f.x = mix(f.x, -0.05, up); f.y = mix(f.y, 0.15, up); f.z = mix(f.z, 0.22, up);
+    h.p.x -= m * 0.3 * Math.sin(Math.PI * up);
+    h.hint.lerp(V(-0.8 * m, -1, -0.2), up);
+    const f = P['fingers' + this.free].rotation;
+    f.x = mix(f.x, -0.05, up); f.y = mix(f.y, 0.15 * m, up); f.z = mix(f.z, 0.22 * m, up);
     const holding = this.sit > 0 ? 0 : 1, late = holding * (0.35 * drag + 0.05 * bounce);
-    hands.L.p.y += late;
-    P.laptop.position.y += late;
-    P.laptop.rotation.z += 0.05 * bounce * holding;
+    const grip = Math.min(1, this.held.R + this.held.L);
+    for (const k of ['R', 'L']) hands[k].p.y += late * this.held[k];
+    P.laptop.position.y += late * grip;
+    P.laptop.rotation.z += 0.05 * bounce * holding * grip;
   }
 
   idle(t, hands) {
@@ -325,9 +336,8 @@ export class PandaAnimator {
     P.head.rotation.z += 0.014 * Math.sin(t * 0.47) + 0.006 * Math.sin(t * 1.13);
     P.head.rotation.y += 0.022 * Math.sin(t * 0.31 + 1);
 
-    hands.R.p.y += 0.018 * late * holding;
-    hands.L.p.y += 0.05 * late * holding;
-    P.laptop.position.y += 0.05 * late * holding;
+    for (const k of ['R', 'L']) hands[k].p.y += mix(0.018, 0.05, this.held[k]) * late * holding;
+    P.laptop.position.y += 0.05 * late * holding * Math.min(1, this.held.R + this.held.L);
 
     // Blinking: irregular, sometimes double.
     if (t > this.blinkAt + 0.3) this.blinkAt = t + (this.random() < 0.16 ? 0.06 : this.between(2.2, 5.2));

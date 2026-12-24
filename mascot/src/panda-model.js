@@ -11,8 +11,11 @@ export const COLORS = {
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const DOWN = V(0, -1, 0), FRONT = V(0, 0, 1);
 
-/** Panda in its still pose. Returns { isOver, root, parts, rest, setHand, dispose }. */
-export function buildPanda() {
+/**
+ * Panda in its still pose.
+ * `full: true` adds separately moving fingers for pointing; websites leave it off to stay light.
+ * Returns { isOver, root, parts, rest, feet, setHand, setFoot, dispose }. */
+export function buildPanda({ full = false } = {}) {
   const mat = (color, roughness = 0.78, extra) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
   const M = {
     hoodie: mat(COLORS.marigold, 0.88), hoodieDeep: mat(COLORS.marigoldDeep, 0.9),
@@ -57,17 +60,28 @@ export function buildPanda() {
   const seam = [[-0.42, 1.4], [0.42, 1.4], [0.52, 1.3], [0.78, 0.86], [0.76, 0.68], [0.66, 0.62], [-0.66, 0.62], [-0.76, 0.68], [-0.78, 0.86], [-0.52, 1.3]];
   mesh(tube(seam.map(([x, y]) => onTorso(x, y, 0.005)), 0.026, 60, true), M.hoodieDeep, chest); // front pocket
 
+  const LEG = 1.12, feet = {};
+  /** Put a foot at `foot` with the leg starting at `hip` (body space). `turn` is the direction the sole faces. */
+  function setFoot(side, { hip, foot, turn }) {
+    const d = foot.clone().sub(hip), leg = parts['leg' + side], f = parts['foot' + side];
+    leg.position.copy(hip);
+    leg.scale.y = d.length() / LEG;
+    leg.quaternion.setFromUnitVectors(DOWN, d.normalize());
+    f.position.copy(foot);
+    f.quaternion.copy(turn);
+  }
   for (const s of [-1, 1]) {
-    const leg = group(s < 0 ? 'legR' : 'legL', body, V(s * 0.72, 0.5, 0.55));
-    const dir = V(s * 0.74, -0.02, 0.8).normalize();
-    const limb = mesh(new THREE.CapsuleGeometry(0.46, 0.75, 6, 20), M.ink, leg, dir.clone().multiplyScalar(0.5));
-    limb.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
-    const foot = group(s < 0 ? 'footR' : 'footL', leg, dir.clone().multiplyScalar(1.12));
-    foot.quaternion.setFromUnitVectors(FRONT, V(s * 0.42, 0.16, 0.9).normalize());
+    const side = s < 0 ? 'R' : 'L', hip = V(s * 0.72, 0.5, 0.55), dir = V(s * 0.74, -0.02, 0.8).normalize();
+    const leg = group('leg' + side, body);
+    mesh(new THREE.CapsuleGeometry(0.46, 0.75, 6, 20), M.ink, leg, V(0, -0.5, 0));
+    const foot = group('foot' + side, body);
+    feet[side] = { hip, foot: hip.clone().addScaledVector(dir, LEG), turn: new THREE.Quaternion().setFromUnitVectors(FRONT, V(s * 0.42, 0.16, 0.9).normalize()) };
     mesh(ball(1), M.ink, foot, V(0, 0.08, 0), [0.52, 0.58, 0.34]);
     mesh(ball(1, 20, 14), M.blush, foot, V(0, -0.06, 0.29), [0.23, 0.19, 0.08]);
     for (const [x, y] of [[-0.24, 0.24], [0, 0.34], [0.24, 0.24]]) mesh(ball(1, 14, 10), M.blush, foot, V(x, y, 0.25), [0.085, 0.095, 0.06]);
   }
+
+  for (const k of ['R', 'L']) setFoot(k, feet[k]);
 
   /* ---------- head ---------- */
   const head = group('head', body, V(0, 2.35, 0));   // pivot at the neck
@@ -193,12 +207,17 @@ export function buildPanda() {
     mesh(ball(1), M.ink, paw, null, [0.34, 0.33, 0.33]);
     // fingers.rotation aims them; set.position.z is 0 for a loose paw and GRIP when wrapped around the laptop
     const fingers = group('fingers' + side, body), set = group('fingerSet' + side, fingers);
-    for (const x of [-0.24, 0, 0.24])
-      mesh(new THREE.CapsuleGeometry(0.115, 0.26, 5, 14), M.ink, set, V(x, 0.3 - Math.abs(x) * 0.12, 0.1)).rotation.x = 0.12;
+    const index = -s * 0.24, base = V(index, 0.1, 0.1);  // the pointing finger is the one nearest the body
+    const pointer = full ? group('pointer' + side, set, base) : null, others = full ? group('others' + side, set, V(0, 0.1, 0.1)) : null;
+    for (const x of [-0.24, 0, 0.24]) {
+      const at = V(x, 0.3 - Math.abs(x) * 0.12, 0.1), owner = full ? (x === index ? pointer : others) : set;
+      mesh(new THREE.CapsuleGeometry(0.115, 0.26, 5, 14), M.ink, owner, full ? at.sub(owner.position) : at).rotation.x = 0.12;
+    }
     mesh(ball(1), M.ink, set, V(0, 0.08, -0.14), [0.35, 0.24, 0.34]);
-    if (s < 0) {                                      // pink pads on the waving paw
-      mesh(ball(1, 18, 12), M.blush, set, V(0, -0.03, 0.29), [0.17, 0.14, 0.07]);
-      for (const x of [-0.24, 0, 0.24]) mesh(ball(1, 12, 8), M.blush, set, V(x, 0.42 - Math.abs(x) * 0.12, 0.2), [0.065, 0.075, 0.04]);
+    const pads = full ? group('pads' + side, set) : set; // pink pads; hidden on the paw that grips the laptop
+    if (full || s < 0) {
+      mesh(ball(1, 18, 12), M.blush, pads, V(0, -0.03, 0.29), [0.17, 0.14, 0.07]);
+      for (const x of [-0.24, 0, 0.24]) mesh(ball(1, 12, 8), M.blush, pads, V(x, 0.42 - Math.abs(x) * 0.12, 0.2), [0.065, 0.075, 0.04]);
     }
     arms[side] = { s, upper, fore, paw, fingers };
   }
@@ -269,7 +288,7 @@ export function buildPanda() {
 
   return {
     isOver,
-    root, parts, rest, setHand,
+    root, parts, rest, feet, setFoot, setHand,
     dispose() { root.traverse(o => o.geometry?.dispose()); [...Object.values(M), ...shared].forEach(m => m.dispose()); },
   };
 }
