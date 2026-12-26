@@ -10,7 +10,7 @@ export function createStage(canvas, { shadows = true, preserve = false } = {}) {
   renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight('#ffffff', '#b9c9c4', 2.1));
+  const hemi = new THREE.HemisphereLight('#ffffff', '#b9c9c4', 2.1); scene.add(hemi);
   const key = new THREE.DirectionalLight('#fff3df', 2.3);
   key.position.set(-4, 9, 8); key.target.position.set(0, 2.6, 0);
   key.castShadow = shadows;
@@ -38,5 +38,5 @@ export function createStage(canvas, { shadows = true, preserve = false } = {}) {
     camera.fov = Math.atan(half) * 360 / Math.PI;
     camera.updateProjectionMatrix();
   };
-  return { resize, renderer, scene, camera, ground, key };
+  return { resize, renderer, scene, camera, ground, key, hemi, back };
 }

@@ -10,8 +10,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "node build.cjs",
-    "video": "node videos/make-video.cjs"
+    "build": "node build.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

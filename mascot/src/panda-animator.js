@@ -302,6 +302,7 @@ export class PandaAnimator {
       P['ear' + k].scale.y *= 1 + 0.07 * joy;
       P['string' + k].rotation.x += -0.7 * drag;
     }
+    P.hood.rotation.x += Math.min(0.1, Math.max(-0.02, 0.14 * drag));
 
     // One paw goes up; the other keeps hold of the laptop.
     const h = hands[this.free], m = this.free === 'R' ? 1 : -1, goal = CHEER_AT.clone();

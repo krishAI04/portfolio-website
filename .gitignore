@@ -10,3 +10,6 @@ venv/
 .DS_Store
 dev-server.log
 dev-server.err.log
+
+# Private marketing notes
+.agents/
