@@ -9,10 +9,10 @@ export function lin(hex) {
 }
 function norm(v) { const l = Math.hypot(...v); return v.map(x => x / l); }
 
-/** Sample i of n: one spot of the soft sun and one spot of the sky. */
-export function sample(i, n) {
+/** Sample i of n: one spot of the soft sun and one spot of the sky. A smaller `soft` gives sharper shadows. */
+export function sample(i, n, soft = 0.55) {
   const v = (i * 0.6180339) % 1, v2 = (i * 0.7548776) % 1, u2 = (i * 0.5698402) % 1;
-  const j = 0.55 * Math.sqrt(u2), a = v2 * 6.283;
+  const j = soft * Math.sqrt(u2), a = v2 * 6.283;
   const y = 0.06 + 0.94 * v, r = Math.sqrt(1 - y * y), turn = (i + 0.5) * 2.39996;
   return {
     sun: { dir: norm([-9 + j * Math.cos(a), 6.3 + j * Math.sin(a), 6.2 + j * Math.sin(a + 1) * 0.67]), color: SUN.color },

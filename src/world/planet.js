@@ -17,15 +17,15 @@ export function skyProbe() { const p = new THREE.LightProbe(); SKY.forEach((c, i
 
 /* Ground and path: lit live, so the light stays still while the planet turns. `shade` holds the saved shadows. */
 const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
-const groundMaterial = (color, shade = white, path = false) => new THREE.ShaderMaterial({
-  uniforms: { color: { value: new THREE.Vector3(...lin(color)) }, shade: { value: shade }, sh: { value: SKY.map(c => new THREE.Vector3(...c)) }, sun: { value: new THREE.Vector3(...SUN.dir) }, sunColor: { value: new THREE.Vector3(...SUN.color) } },
-  vertexShader: `varying vec3 p,n;varying vec2 u;void main(){u=uv;p=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader: `varying vec3 p,n;varying vec2 u;uniform vec3 color,sun,sunColor,sh[9];uniform sampler2D shade;
+const groundMaterial = (color, shade = white, path = false, rise = { value: 1 }) => new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Vector3(...lin(color)) }, shade: { value: shade }, sh: { value: SKY.map(c => new THREE.Vector3(...c)) }, sun: { value: new THREE.Vector3(...SUN.dir) }, sunColor: { value: new THREE.Vector3(...SUN.color) }, rise },
+  vertexShader: `varying vec3 p,n;varying vec2 u;varying float across;void main(){u=uv;across=position.z;p=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader: `varying vec3 p,n;varying vec2 u;varying float across;uniform vec3 color,sun,sunColor,sh[9];uniform sampler2D shade;uniform float rise;
     void main(){vec3 m=normalize(n);
     vec3 e=.886227*sh[0]+1.023328*(sh[1]*m.y+sh[2]*m.z+sh[3]*m.x)+.858086*(sh[4]*m.x*m.y+sh[5]*m.y*m.z+sh[7]*m.x*m.z)+sh[6]*(.743125*m.z*m.z-.247708)+.429043*sh[8]*(m.x*m.x-m.y*m.y);
     e=max(e,0.)+sunColor*max(dot(m,sun),0.);
-    ${path ? '' : `float s=abs(p.z-${PATH_Z.toFixed(2)});e*=1.-.22*smoothstep(1.5,.95,s);`}
-    gl_FragColor=vec4(color*e*texture2D(shade,u).rgb/3.14159,1.);${END}}`,
+    ${path ? '' : `float s=abs(across-${PATH_Z.toFixed(2)});e*=1.-.22*smoothstep(1.5,.95,s);`}
+    gl_FragColor=vec4(color*e*mix(vec3(1.),texture2D(shade,u).rgb,smoothstep(.2,1.,rise))/3.14159,1.);${END}}`,
 });
 
 export function createPlanet() {
@@ -46,12 +46,20 @@ const unpack = (bytes, n, size, step, Out) => {
   }
   return out;
 };
-const plain = new THREE.ShaderMaterial({
-  uniforms: { bright: { value: 2 } },
-  vertexShader: 'attribute vec3 tint;varying vec3 c;varying float back;void main(){c=tint;vec4 p=modelMatrix*vec4(position,1.);back=smoothstep(2.5,-7.,p.z);gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader: `varying vec3 c;varying float back;uniform float bright;void main(){vec3 k=c*c*bright;gl_FragColor=vec4(mix(k,vec3(.86,.78,.58),.2*back)+k*.12,1.);${END}}`,
+/* A place grows out of the ground when Loop comes near: `rise` goes from 0 to 1, the middle first, with a small bounce. */
+const GROW = `uniform float rise;vec3 grow(vec3 q){float l=length(q),t=clamp(rise*1.7-abs(atan(q.x,q.y))*.95,0.,1.),b=1.-t,k=1.-b*b*b*cos(t*7.);return q*((${RADIUS.toFixed(1)}+(l-${RADIUS.toFixed(1)})*k-b*.3)/l);}`;
+const thingMaterial = (rise, min, scale) => new THREE.ShaderMaterial({
+  uniforms: { bright: { value: 2 }, haze: { value: 0.2 }, rise, min: { value: new THREE.Vector3(...min) }, scale: { value: scale } },
+  vertexShader: `${GROW}uniform vec3 min;uniform float scale;attribute vec3 tint;varying vec3 c;varying float back;void main(){c=tint;vec3 q=position*scale+min;back=smoothstep(2.5,-7.,q.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(grow(q),1.);}`,
+  fragmentShader: `varying vec3 c;varying float back;uniform float bright,haze;void main(){vec3 k=c*c*bright;gl_FragColor=vec4(mix(k,vec3(.86,.78,.58),haze*back)+k*.12,1.);${END}}`,
+});
+const plateMaterial = (rise, map) => new THREE.ShaderMaterial({
+  uniforms: { map: { value: map }, rise }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+  vertexShader: `${GROW}attribute vec3 tint;varying vec3 c;varying vec2 u;void main(){c=tint;u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(grow(position),1.);}`,
+  fragmentShader: `varying vec3 c;varying vec2 u;uniform sampler2D map;void main(){vec4 t=texture2D(map,u);gl_FragColor=vec4(t.rgb*c,t.a);${END}}`,
 });
 
+export const pause = () => new Promise(r => setTimeout(r));              // lets the phone answer a finger between two pieces of work
 const ready = new Map();                                              // each file is fetched and opened once
 const load = name => { if (!ready.has(name)) { const p = open(name); ready.set(name, p); p.catch(() => ready.delete(name)); } return ready.get(name); };
 async function open(name) {
@@ -61,8 +69,8 @@ async function open(name) {
   const long = new DataView(data).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, long)));
   let at = 4 + long + (4 - long % 4) % 4; const take = n => new Uint8Array(data, (at += n) - n, n);
   const { verts, index, min, scale, ground: G } = head;
-  const P = unpack(take(verts * 12), verts * 3, 4, 3, Uint16Array), I = unpack(take(index * 4), index, 4, 1, verts > 65535 ? Uint32Array : Uint16Array);
-  const C = unpack(take(verts * 3), verts * 3, 1, 3, Uint8Array), S = unpack(take(G.w * G.h * 4), G.w * G.h * 4, 1, 4, Uint8Array);
+  const P = unpack(take(verts * 12), verts * 3, 4, 3, Uint16Array); await pause(); const I = unpack(take(index * 4), index, 4, 1, verts > 65535 ? Uint32Array : Uint16Array);
+  await pause(); const C = unpack(take(verts * 3), verts * 3, 1, 3, Uint8Array); await pause(); const S = unpack(take(G.w * G.h * 4), G.w * G.h * 4, 1, 4, Uint8Array);
   const things = new THREE.BufferGeometry();
   things.setAttribute('position', new THREE.BufferAttribute(P, 3, true)); things.setAttribute('tint', new THREE.BufferAttribute(C, 3, true)); things.setIndex(new THREE.BufferAttribute(I, 1));
   things.boundingSphere = new THREE.Sphere(new THREE.Vector3(0.5, 0.5, 0.5), 0.9);
@@ -73,18 +81,19 @@ async function open(name) {
     n.setXYZ(i, ...q); v.setXYZ(i, ...q.map(x => x * RADIUS));
   }
   patch.computeBoundingSphere();
-  const signs = await Promise.all(head.plates.map(async s => {
-    const map = await new THREE.TextureLoader().loadAsync(s.image);
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(s.width, s.height), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, color: new THREE.Color(...s.color) }));
-    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; new THREE.Matrix4().fromArray(s.matrix).decompose(o.position, o.quaternion, o.scale); return o;
-  }));
-  return { things, min, scale, patch, land: groundMaterial('#7db560', shade), signs };
+  let signs = null; const { image, pos, uv: at2, tint, index: order } = head.plates;
+  if (image) {
+    const map = await new THREE.TextureLoader().loadAsync(image); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    signs = { map, shape: new THREE.BufferGeometry() }; for (const [k, a, n] of [['position', pos, 3], ['uv', at2, 2], ['tint', tint, 3]]) signs.shape.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); signs.shape.setIndex(order);
+  }
+  return { things, min, scale, patch, shade, signs };
 }
-/** A finished place as a group; turn it to where it belongs on the planet. */
+/** A finished place as a group; turn it to where it belongs on the planet. `rise` (0 to 1) is how far it has grown. */
 export async function loadPlace(name) {
-  const { things, min, scale, patch, land, signs } = await load(name), g = new THREE.Group(), m = new THREE.Mesh(things, plain);
-  m.position.set(...min); m.scale.setScalar(scale);
-  g.add(m, new THREE.Mesh(patch, land), ...signs.map(s => s.clone()));
+  const { things, min, scale, patch, shade, signs } = await load(name), g = new THREE.Group(), rise = g.rise = { value: 0 };
+  g.add(new THREE.Mesh(things, thingMaterial(rise, min, scale)), new THREE.Mesh(patch, groundMaterial('#7db560', shade, false, rise)));
+  if (signs) { const m = new THREE.Mesh(signs.shape, plateMaterial(rise, signs.map)); m.renderOrder = 1; g.add(m); }
+  for (const m of g.children) m.frustumCulled = false;                // world.js hides places that are far away
   return g;
 }
 
@@ -96,7 +105,7 @@ export function createSky() {
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader: `varying vec2 u;uniform vec3 high,low;void main(){vec2 d=(u-vec2(.2,.75))*vec2(.8,1.);gl_FragColor=vec4(mix(low,high,smoothstep(.35,1.,u.y))+vec3(1.,.75,.4)*.28*exp(-6.*dot(d,d)),1.);${END}}`,
   }));
-  o.frustumCulled = false; o.renderOrder = -10;
+  o.frustumCulled = false; o.renderOrder = -10; o.high = u.high.value; o.low = u.low.value;
   return o;
 }
 /** Things far out of focus: small soft pictures. [x, y, z, width] */

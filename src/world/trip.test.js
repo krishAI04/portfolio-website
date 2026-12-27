@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angleAt, follow, STEP } from './trip.js';
+import { createClock, gaze, angleAt, follow, STEP } from './trip.js';
 
 const stops = [0, 1000, 2000, 3000];
 
@@ -33,3 +33,15 @@ for (const fps of [20, 30, 60, 120]) test(`he jogs to a neighbour and stops ther
   }
 });
 test('a far jump is quick', () => assert.ok(run(7 * STEP, 60).t < 6));
+
+test('Loop looks towards the pointer, and never turns his head too far', () => {
+  assert.deepEqual(gaze(0, 0, 400, 800), [0, 0]);
+  const [across, down] = gaze(-84, 180, 400, 800); assert.ok(Math.abs(across + 0.5) < 1e-9 && Math.abs(down - 0.5) < 1e-9);
+  assert.deepEqual(gaze(5000, -5000, 400, 800), [1, -1]);
+});
+
+for (const [hz, least] of [[60, 10], [120, 10], [240, 10], [60, 24], [144, 24]]) test(`the world runs as fast as a real clock, ${hz} pictures a second, at least ${least} ms apart`, () => {
+  const c = createClock(); let sum = 0; c.start(0);
+  for (let i = 1; i <= hz * 5; i++) sum += c.tick(i * 1000 / hz, least);
+  assert.ok(Math.abs(sum - 5) < 0.05, `5 seconds became ${sum}`);
+});
