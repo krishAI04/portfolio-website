@@ -1,22 +1,32 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Krish Yadav - Full Stack Developer portfolio built with React, Node.js, Django, MongoDB, and route/API integrations."
-    />
-    <title>Krish Yadav | Full Stack Developer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Krish Yadav: websites and software for your business</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231c5f63'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23f0b02c' stroke-width='6'/%3E%3C/svg%3E" />
+    <meta name="description" content="Tell me what's giving you a headache. I build the website or software that fixes it. Work for Nature Care Nursery, Nature Touch and Techno Creations." />
+    <!-- The picture and words WhatsApp shows with a shared link. %ADDRESS% comes from vite.config.js -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="What's giving you a headache?" />
+    <meta property="og:description" content="I build websites and software that fix it. Loop, by Krish Yadav." />
+    <meta property="og:image" content="%ADDRESS%/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A worried shop owner with a ringing phone, next to Loop, a panda in a yellow hoodie." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#b9d3cb" />
+    <link rel="preload" href="/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // The opening plays once per visit, and only where the live planet can run. Everyone else starts with the finished page.
+      try {
+        if (!sessionStorage.getItem('seen') && !location.hash && 'DecompressionStream' in window && window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData)) document.documentElement.className = 'opening';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/site/main.jsx"></script>
   </body>
 </html>
