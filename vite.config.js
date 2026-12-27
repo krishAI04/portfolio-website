@@ -2,7 +2,7 @@ import { createServer, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /** Where the site lives, such as https://example.com, without a slash at the end. WhatsApp only shows the picture with the full address. */
-const ADDRESS = '';
+const ADDRESS = 'https://krish-yadav.pages.dev';
 
 /** Puts the finished words into index.html at build time, so they show before any script has loaded. */
 const words = {
