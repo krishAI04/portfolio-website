@@ -1,6 +1,6 @@
 // Renders the transparent images. window.exportAll() returns { fileName: dataURL }.
 import * as THREE from 'three';
-import { buildPanda } from '../src/panda-model.js';
+import { buildPanda, COLORS } from '../src/panda-model.js';
 import { createStage, ASPECT } from '../src/stage.js';
 
 const canvas = document.createElement('canvas');
@@ -47,9 +47,11 @@ window.exportAll = () => {
   out['panda-head.png'] = shrink(head, 1600).toDataURL();
   // Icon: straight on, bigger glasses and eyes, so it still reads at 32 pixels.
   P.head.rotation.set(0, 0, 0);
-  P.glasses.scale.set(1.07, 1.07, 1.02);
+  P.glasses.scale.set(1.02, 1.07, 1.02);
   for (const k of ['R', 'L']) P['eye' + k].scale.setScalar(1.16);
-  const icon = trim(shoot(4000, 4000), 0.015, true);
+  const face = trim(shoot(4000, 4000), 0, true), icon = document.createElement('canvas'), size = icon.width = icon.height = 2048, g = icon.getContext('2d');
+  g.fillStyle = COLORS.marigold; g.beginPath(); g.arc(size / 2, size / 2, size / 2, 0, 7); g.fill();   // the white head needs a colour behind it
+  g.imageSmoothingQuality = 'high'; g.drawImage(face, size * 0.1, size * 0.09, size * 0.8, size * 0.8);
   for (const w of [512, 192, 64, 32]) out[`panda-icon-${w}.png`] = shrink(icon, w).toDataURL();
   return out;
 };

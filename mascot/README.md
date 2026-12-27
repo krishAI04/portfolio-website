@@ -1,6 +1,6 @@
-# Panda mascot
+# Loop, the panda mascot
 
-An animated 3D panda for any website. Everything a site needs is in `dist/`.
+Loop is an animated 3D panda for any website, in a hoodie with the hood down and jogger pants. Everything a site needs is in `dist/`.
 
 ## Add it to a website
 
@@ -39,6 +39,6 @@ panda.pause(); panda.resume();
 ## Change the panda
 
 The source is in `src/`: `panda-model.js` for the shape and colours, `panda-animator.js` for the movement.
-Rebuild with `npm install`, then `npm run build`. The images come from `dev/export.js`.
+Rebuild with `npm install`, then `npm run build`. `node dev/website-check.cjs save` before a change and `compare` after it checks that it still moves the same. The images come from `dev/export.js`. The head is white, so put a colour behind it; the icons already have one.
 
 The panda is a personal brand character. All rights reserved, see `LICENSE`. Three.js is included under the MIT licence.

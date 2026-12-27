@@ -5,17 +5,21 @@ import * as THREE from 'three';
 
 export const COLORS = {
   marigold: '#f0b02c', marigoldDeep: '#c98a17', teal: '#1f7f80', tealDeep: '#1c5f63',
-  ink: '#17282d', mist: '#cfe3e0', fur: '#fbf8f0', blush: '#f3a58c', laptop: '#dfe9e6', laptopEdge: '#b4c8c4',
+  pants: '#2b6f72', pantsDeep: '#1f5558', ink: '#17282d', mist: '#cfe3e0', fur: '#fbf8f0', blush: '#f3a58c', laptop: '#dfe9e6', laptopEdge: '#b4c8c4',
 };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const DOWN = V(0, -1, 0), FRONT = V(0, 0, 1);
 
-/** Panda in its still pose. Returns { isOver, root, parts, rest, setHand, dispose }. */
-export function buildPanda() {
+/**
+ * Panda in its still pose.
+ * `full: true` adds what videos need: fingers that move one by one, thumbs and eyebrows. Websites leave it off to stay light.
+ * Returns { isOver, root, parts, rest, feet, setHand, setFoot, dispose }. */
+export function buildPanda({ full = false } = {}) {
   const mat = (color, roughness = 0.78, extra) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
   const M = {
     hoodie: mat(COLORS.marigold, 0.88), hoodieDeep: mat(COLORS.marigoldDeep, 0.9),
+    pants: mat(COLORS.pants, 0.9), pantsDeep: mat(COLORS.pantsDeep, 0.9),
     fur: mat(COLORS.fur, 0.9), ink: mat('#21383e', 0.7), blush: mat(COLORS.blush, 0.95),
     glasses: mat(COLORS.teal, 0.28), shell: mat(COLORS.laptop, 0.42), shellEdge: mat(COLORS.laptopEdge, 0.45),
     mark: mat(COLORS.tealDeep, 0.5), white: mat('#ffffff', 0.35), pupil: mat('#0f1c20', 0.18),
@@ -55,33 +59,40 @@ export function buildPanda() {
   const radiusAt = y => { const i = profile.findIndex(q => q.y >= y), a = profile[i - 1], b = profile[i]; return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y); };
   const onTorso = (x, y, lift = 0) => V(x, y, Math.sqrt(Math.max(0, radiusAt(y) ** 2 - x * x)) * 0.92 + lift);
   const seam = [[-0.42, 1.4], [0.42, 1.4], [0.52, 1.3], [0.78, 0.86], [0.76, 0.68], [0.66, 0.62], [-0.66, 0.62], [-0.76, 0.68], [-0.78, 0.86], [-0.52, 1.3]];
+  const hem = 0.4, under = profile.filter(q => q.y < hem);              // below the hem the pants show
+  mesh(new THREE.LatheGeometry([...under, new THREE.Vector2(radiusAt(hem), hem)].map(q => new THREE.Vector2(q.x + 0.012, q.y - 0.012)), 40), M.pants, chest, null, [1, 1, 0.92]);
+  mesh(new THREE.TorusGeometry(radiusAt(hem) - 0.02, 0.06, 10, 48).rotateX(Math.PI / 2), M.hoodieDeep, chest, V(0, hem, 0), [1, 1, 0.92]);
   mesh(tube(seam.map(([x, y]) => onTorso(x, y, 0.005)), 0.026, 60, true), M.hoodieDeep, chest); // front pocket
 
+  const LEG = 1.12, feet = {};
+  /** Put a foot at `foot` with the leg starting at `hip` (body space). `turn` is the direction the sole faces. */
+  function setFoot(side, { hip, foot, turn }) {
+    const d = foot.clone().sub(hip), leg = parts['leg' + side], f = parts['foot' + side];
+    leg.position.copy(hip);
+    leg.scale.y = d.length() / LEG;
+    leg.quaternion.setFromUnitVectors(DOWN, d.normalize());
+    f.position.copy(foot);
+    f.quaternion.copy(turn);
+  }
   for (const s of [-1, 1]) {
-    const leg = group(s < 0 ? 'legR' : 'legL', body, V(s * 0.72, 0.5, 0.55));
-    const dir = V(s * 0.74, -0.02, 0.8).normalize();
-    const limb = mesh(new THREE.CapsuleGeometry(0.46, 0.75, 6, 20), M.ink, leg, dir.clone().multiplyScalar(0.5));
-    limb.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
-    const foot = group(s < 0 ? 'footR' : 'footL', leg, dir.clone().multiplyScalar(1.12));
-    foot.quaternion.setFromUnitVectors(FRONT, V(s * 0.42, 0.16, 0.9).normalize());
+    const side = s < 0 ? 'R' : 'L', hip = V(s * 0.72, 0.5, 0.55), dir = V(s * 0.74, -0.02, 0.8).normalize();
+    const leg = group('leg' + side, body);
+    mesh(new THREE.CapsuleGeometry(0.46, 0.75, 6, 20), M.ink, leg, V(0, -0.5, 0));
+    mesh(new THREE.CylinderGeometry(0.53, 0.5, 0.84, 24).translate(0, -0.42, 0), M.pants, leg);   // loose jogger leg
+    mesh(ball(0.53), M.pants, leg);
+    mesh(new THREE.TorusGeometry(0.46, 0.09, 12, 32).rotateX(Math.PI / 2), M.pantsDeep, leg, V(0, -0.84, 0));
+    const foot = group('foot' + side, body);
+    feet[side] = { hip, foot: hip.clone().addScaledVector(dir, LEG), turn: new THREE.Quaternion().setFromUnitVectors(FRONT, V(s * 0.42, 0.16, 0.9).normalize()) };
     mesh(ball(1), M.ink, foot, V(0, 0.08, 0), [0.52, 0.58, 0.34]);
     mesh(ball(1, 20, 14), M.blush, foot, V(0, -0.06, 0.29), [0.23, 0.19, 0.08]);
     for (const [x, y] of [[-0.24, 0.24], [0, 0.34], [0.24, 0.24]]) mesh(ball(1, 14, 10), M.blush, foot, V(x, y, 0.25), [0.085, 0.095, 0.06]);
   }
 
+  for (const k of ['R', 'L']) setFoot(k, feet[k]);
+
   /* ---------- head ---------- */
   const head = group('head', body, V(0, 2.35, 0));   // pivot at the neck
   const skull = group('skull', head, V(0, 1.7, 0));
-  const HR = [2.12, 1.92, 1.85], OPEN = 0.93;        // hood size; angle of the face opening
-  const hood = new THREE.SphereGeometry(1, 44, 24, 0, Math.PI * 2, OPEN, Math.PI - OPEN);
-  hood.rotateX(Math.PI / 2);                         // the opening faces +z
-  mesh(hood, M.hoodie, skull, null, HR);
-  const rim = Array.from({ length: 40 }, (_, i) => {
-    const a = i / 40 * Math.PI * 2;
-    return V(Math.cos(a) * HR[0] * Math.sin(OPEN), Math.sin(a) * HR[1] * Math.sin(OPEN), HR[2] * Math.cos(OPEN));
-  });
-  mesh(tube(rim, 0.13, 64, true), M.hoodie, skull);
-  mesh(tube(rim.map(p => V(p.x * 0.955, p.y * 0.95, p.z - 0.03)), 0.09, 64, true), M.hoodieDeep, skull);
 
   // Face: an ellipsoid with a soft muzzle bump. surf() is that same surface, so features sit exactly on it.
   const FR = [1.93, 1.75, 1.62];
@@ -118,8 +129,6 @@ export function buildPanda() {
     const ear = group('ear' + side, skull, V(s * 1.36, 1.28, -0.1));
     ear.rotation.z = -s * 0.76;                       // local +y now points outward
     mesh(ball(1), M.ink, ear, V(0, 0.45, 0), [0.6, 0.6, 0.36]);
-    const cuff = mesh(new THREE.TorusGeometry(0.5, 0.1, 12, 36), M.hoodie, skull, V(s * 1.46, 1.38, -0.1), [1, 0.72, 1]);
-    cuff.quaternion.setFromUnitVectors(FRONT, V(s * 0.69, 0.72, 0).normalize());
 
     /* eye patch, eyeball, eyelid */
     pad(s * 0.74, 0.02, 0.5, 0.6, s * -0.36, 0.05, M.ink);
@@ -142,6 +151,13 @@ export function buildPanda() {
     lid.rotation.x = LID_OPEN;
 
     pad(s * 1.2, -0.72, 0.2, 0.12, s * 0.2, 0.01, M.blush, 0.012);
+
+    if (full) {                                       // eyebrows show only with an expression
+      const brow = group('brow' + side, skull, on(s * 0.72, 0.9, 0.07));
+      brow.quaternion.setFromUnitVectors(FRONT, normal(s * 0.72, 0.9));
+      mesh(tube([V(-0.27, -0.03, 0), V(0, 0.05, 0.03), V(0.27, -0.03, 0)], 0.066, 16), M.ink, brow);
+      for (const x of [-0.27, 0.27]) mesh(ball(0.066, 12, 8), M.ink, brow, V(x, -0.03, 0));
+    }
   }
 
   /* glasses */
@@ -153,8 +169,14 @@ export function buildPanda() {
     lens.quaternion.setFromUnitVectors(FRONT, n);
     glasses.add(lens);
     mesh(new THREE.TorusGeometry(0.62, 0.062, 10, 44), M.glasses, lens);
+    if (full) {                                       // dark lenses that hinge down over the glasses; hidden until they are needed
+      const shade = group('shade' + (s < 0 ? 'R' : 'L'), glasses, V(0, 0.6, 0.05).applyQuaternion(lens.quaternion).add(lens.position));
+      shade.quaternion.copy(lens.quaternion);
+      mesh(new THREE.CylinderGeometry(0.67, 0.67, 0.05, 44).rotateX(Math.PI / 2), M.pupil, shade, V(0, -0.6, 0.03));
+      mesh(new THREE.CapsuleGeometry(0.035, 0.34, 4, 10), M.shell, shade, V(-0.24, -0.4, 0.06)).rotation.z = -0.7; // shine
+    }
     const end = V(s * 0.62, 0.08, 0).applyQuaternion(lens.quaternion).add(lens.position);
-    mesh(tube([end, V(s * 1.6, 0.14, 1.12), V(s * 1.72, 0.14, 0.7)], 0.05, 12), M.glasses, glasses);
+    mesh(tube([end, V(s * 1.6, 0.14, 1.12), V(s * 1.76, 0.14, 0.72), V(s * 1.92, 0.14, 0.2), V(s * 1.92, 0.02, -0.3), V(s * 1.84, -0.2, -0.5)], 0.05, 30), M.glasses, glasses);
   }
   const bz = on(0.13, 0.05, 0.2).z;
   mesh(tube([V(-0.15, 0.08, bz), V(0, 0.15, bz + 0.05), V(0.15, 0.08, bz)], 0.055, 12), M.glasses, glasses);
@@ -166,11 +188,33 @@ export function buildPanda() {
   mesh(tube(smile.map(([x, y]) => on(x, y, 0.005)), 0.033, 40), M.ink, mouth).castShadow = false;
   for (const p of [smile[0], smile.at(-1)]) mesh(ball(0.033, 10, 8), M.ink, mouth, on(...p, 0.005));
 
+  if (full) {                                         // the same mouth turned down, for sad moments
+    const frown = group('frown', skull), down = [[-0.32, -0.97], [-0.2, -0.88], [0, -0.835], [0.2, -0.87], [0.33, -0.95]];
+    mesh(tube(down.map(([x, y]) => on(x, y, 0.012)), 0.034, 40), M.ink, frown).castShadow = false;
+    for (const p of [down[0], down.at(-1)]) mesh(ball(0.034, 10, 8), M.ink, frown, on(...p, 0.012));
+  }
+
   // Open, happy mouth. It hangs under the middle of the smile and stays hidden until an animation opens it.
   const openMouth = group('openMouth', skull, on(0.01, -0.9));
   root.updateMatrixWorld(true);
   openMouth.attach(pad(0.01, -0.93, 0.19, 0.23, 0, 0.012, M.ink, 0.004, 0.15));
   openMouth.attach(pad(0.01, -1.07, 0.11, 0.075, 0, 0.01, M.blush, 0.018));
+
+  /* the hood, down: a collar around the neck and a soft bag hanging on the back, which can swing. */
+  const hood = group('hood', chest, V(0, 2.5, -0.9)), local = (x, y, z) => V(x, y - 2.5, z + 0.9);
+  const collar = [[0, 2.16, 1.12], [0.52, 2.27, 1.0], [1.02, 2.44, 0.55], [1.26, 2.56, -0.1], [1.2, 2.62, -0.85], [0.82, 2.6, -1.55], [0, 2.54, -1.86]];
+  const ring = [...collar, ...collar.slice(1, -1).reverse().map(([x, y, z]) => [-x, y, z])].map(p => V(...p));
+  mesh(tube(ring, 0.2, 80, true), M.hoodie, chest);
+  const bag = new THREE.SphereGeometry(1, 36, 18, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58);
+  const bp = bag.attributes.position;
+  for (let i = 0; i < bp.count; i++) {                 // narrower towards the bottom, like cloth pulled down by its own weight
+    const down = Math.max(0, -bp.getY(i));
+    bp.setX(i, bp.getX(i) * (1 - 0.25 * down * down));
+  }
+  bag.scale(1.24, 1.32, 0.98); bag.computeVertexNormals();
+  mesh(bag, M.hoodie, hood, local(0, 2.5, -0.92));
+  mesh(ball(1), M.hoodieDeep, hood, local(0, 2.42, -0.92), [1.14, 0.2, 0.9]);   // the shaded inside
+  mesh(tube([V(0, 2.4, -1.9), V(0, 1.95, -1.82), V(0, 1.55, -1.56)].map(p => local(p.x, p.y, p.z)), 0.03, 16), M.hoodieDeep, hood); // seam
 
   /* hoodie strings, one longer than the other */
   for (const [name, x, len] of [['stringR', -0.32, 0.5], ['stringL', 0.32, 0.72]]) {
@@ -193,12 +237,21 @@ export function buildPanda() {
     mesh(ball(1), M.ink, paw, null, [0.34, 0.33, 0.33]);
     // fingers.rotation aims them; set.position.z is 0 for a loose paw and GRIP when wrapped around the laptop
     const fingers = group('fingers' + side, body), set = group('fingerSet' + side, fingers);
-    for (const x of [-0.24, 0, 0.24])
-      mesh(new THREE.CapsuleGeometry(0.115, 0.26, 5, 14), M.ink, set, V(x, 0.3 - Math.abs(x) * 0.12, 0.1)).rotation.x = 0.12;
+    const index = -s * 0.24, base = V(index, 0.1, 0.1);  // the pointing finger is the one nearest the body
+    const own = full ? { [index]: group('pointer' + side, set, base), 0: group('middle' + side, set, V(0, 0.1, 0.1)), [-index]: group('outer' + side, set, V(-index, 0.1, 0.1)) } : {};
+    if (full) {                                       // the thumb points away from the fingers, on the pointing finger's side
+      const thumb = group('thumb' + side, set, V(index * 0.6, 0.12, 0.04));
+      mesh(new THREE.CapsuleGeometry(0.135, 0.4, 6, 16), M.ink, thumb, V(-s * 0.36, 0, 0)).rotation.z = Math.PI / 2;
+    }
+    for (const x of [-0.24, 0, 0.24]) {
+      const at = V(x, 0.3 - Math.abs(x) * 0.12, 0.1), owner = own[x] || set;
+      mesh(new THREE.CapsuleGeometry(0.115, 0.26, 5, 14), M.ink, owner, full ? at.sub(owner.position) : at).rotation.x = 0.12;
+    }
     mesh(ball(1), M.ink, set, V(0, 0.08, -0.14), [0.35, 0.24, 0.34]);
-    if (s < 0) {                                      // pink pads on the waving paw
-      mesh(ball(1, 18, 12), M.blush, set, V(0, -0.03, 0.29), [0.17, 0.14, 0.07]);
-      for (const x of [-0.24, 0, 0.24]) mesh(ball(1, 12, 8), M.blush, set, V(x, 0.42 - Math.abs(x) * 0.12, 0.2), [0.065, 0.075, 0.04]);
+    const pads = full ? group('pads' + side, set) : set; // pink pads; hidden on the paw that grips the laptop
+    if (full || s < 0) {
+      mesh(ball(1, 18, 12), M.blush, pads, V(0, -0.03, 0.29), [0.17, 0.14, 0.07]);
+      for (const x of [-0.24, 0, 0.24]) mesh(ball(1, 12, 8), M.blush, pads, V(x, 0.42 - Math.abs(x) * 0.12, 0.2), [0.065, 0.075, 0.04]);
     }
     arms[side] = { s, upper, fore, paw, fingers };
   }
@@ -256,6 +309,8 @@ export function buildPanda() {
   const shared = mergeParts(root, parts);
   parts.openMouth.scale.setScalar(0.001);
   parts.openMouth.visible = false;
+  if (full) parts.frown.visible = false;
+  if (full) for (const k of ['R', 'L']) parts['brow' + k].visible = parts['thumb' + k].visible = parts['shade' + k].visible = false;
 
   /** Is this THREE.Ray (world space) over the panda? Two round shapes, so it is cheap on every mouse move. */
   const zones = [[parts.skull, 2.15], [parts.chest, 1.75]], ball3 = new THREE.Sphere();
@@ -269,7 +324,7 @@ export function buildPanda() {
 
   return {
     isOver,
-    root, parts, rest, setHand,
+    root, parts, rest, feet, setFoot, setHand,
     dispose() { root.traverse(o => o.geometry?.dispose()); [...Object.values(M), ...shared].forEach(m => m.dispose()); },
   };
 }
@@ -279,14 +334,14 @@ export const LID_OPEN = -2.45, GRIP = 0.4;
  * Joins all the meshes of each moving part into one or two meshes, with the colours stored per point.
  * Phones slow down mostly from the number of separate things to draw, so this matters more than polygon count.
  */
-function mergeParts(root, parts) {
+export function mergeParts(root, parts) {
   const matte = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
   const glossy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28 });
   const owners = new Set(Object.values(parts));
   root.updateMatrixWorld(true);
   const buckets = new Map();
   root.traverse(o => {
-    if (!o.isMesh || !o.material.isMeshStandardMaterial) return;
+    if (!o.isMesh || !o.material.isMeshStandardMaterial || o.material.map) return;
     let owner = o.parent;
     while (!owners.has(owner)) owner = owner.parent;
     const material = o.material.roughness < 0.4 ? glossy : matte;
