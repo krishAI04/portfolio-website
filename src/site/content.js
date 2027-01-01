@@ -7,9 +7,10 @@ export const QUESTIONS = [
   ['calls', 'We forget to call people back', '#demos'],
   ['other', 'Something else', '#contact'],
 ];
+// ?from=portfolio opens the real site while the "website is down" page is up (E:/ahira group/site-offline).
 export const CLIENTS = [
   {
-    id: 'nature-care', scene: 'nursery', inside: 'nursery-inside', name: 'Nature Care Nursery', site: 'https://natureecarenursery.in',
+    id: 'nature-care', scene: 'nursery', inside: 'nursery-inside', name: 'Nature Care Nursery', site: 'https://natureecarenursery.in/?from=portfolio',
     alt: 'Loop presents a small greenhouse full of plants, with a sign that says Nature Care.',
     short: 'Nature Care', line: 'Too many plants to send on WhatsApp. Now customers send the list.',
     problem: 'Too many plants to send on WhatsApp.',
@@ -22,7 +23,7 @@ export const CLIENTS = [
     built: ['A website with every plant, pot and tool~, easy to search~', 'A list that customers send on WhatsApp~, so the nursery can reply with the price~', 'A page for the staff to add products~, change photos and hide what is not available~'],
   },
   {
-    id: 'nature-touch', scene: 'garden', inside: 'garden-inside', name: 'Nature Touch', site: 'https://naturetouch.co.in',
+    id: 'nature-touch', scene: 'garden', inside: 'garden-inside', name: 'Nature Touch', site: 'https://naturetouch.co.in/?from=portfolio',
     alt: 'Loop presents a garden with trees, flowers and a pond, with a sign that says Nature Touch.',
     short: 'Nature Touch', line: 'Beautiful gardens, tiny photos. So I built photos you can walk into.',
     problem: 'Beautiful gardens. Tiny photos.',
